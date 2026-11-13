@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MATH120 Formül Kâğıdı</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/formulas.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body>
+  <div class="shell formulas">
+    <header class="top">
+      <div>
+        <h1 class="brand">MATH120 <span>Formüller</span></h1>
+        <p class="quiet">Ezber listesi değil. Her satırda “ne demek?” ve “ne zaman kullanılır?” var.</p>
+      </div>
+      <a class="btn ghost small" href="index.html">Antrenmana dön</a>
+    </header>
+
+    <nav class="toc" aria-label="Bölümler">
+      <a href="#diziler">Diziler</a>
+      <a href="#seriler">Seriler</a>
+      <a href="#mutlak">Mutlak / koşullu</a>
+      <a href="#kuvvet">Kuvvet serisi</a>
+      <a href="#taylor">Hazır seriler</a>
+      <a href="#vektorler">Vektörler</a>
+    </nav>
+
+    <section class="hero tip">
+      <h2>Nasıl okunur?</h2>
+      <p class="quiet">Yeşil kutu formülün kendisi. Altındaki gri metin, az bilen biri için kısa çeviridir. Bir soruya bakarken önce “ne tür bir şey?” diye sor: dizi mi, seri mi, Taylor mı, vektör mü?</p>
+    </section>
+
+    <section id="diziler" class="block">
+      <h2>1. Diziler · limit</h2>
+      <p class="lead">Dizi, sıralı sayılar listesidir: $a_1, a_2, a_3, \ldots$ Limit, “$n$ çok büyürken terimler nereye oturuyor?” sorusudur.</p>
+
+      <article class="item">
+        <h3>Sabit dizi</h3>
+        <div class="formula">Her $n$ için $a_n = c$ ise $\lim a_n = c$.</div>
+        <p class="why">Hep aynı sayıysa nereye gidecek? Aynı sayıya.</p>
+      </article>
+
+      <article class="item">
+        <h3>Sönen kesir</h3>
+        <div class="formula">$\dfrac{c}{n},\; \dfrac{c}{n^2},\; \dfrac{\sin n}{n} \to 0$</div>
+        <p class="why">Pay sabit (veya sınırlı), payda sonsuza gider → kesir küçülür, 0’a iner.</p>
+      </article>
+
+      <article class="item">
+        <h3>Baskın kuvvet</h3>
+        <div class="formula">$\dfrac{3n^2+1}{5n^2-n} \to \dfrac{3}{5}$</div>
+        <p class="why">En yüksek dereceleri tut. Pay ve payda aynı derecedeyse oran katsayıların oranı olur. Pay öndeyse $\infty$, payda öndeyse $0$.</p>
+      </article>
+
+      <article class="item">
+        <h3>Sıkıştırma (sandwich)</h3>
+        <div class="formula">$-\dfrac{1}{n} \le \dfrac{\cos(4n)}{n+2} \le \dfrac{1}{n}$ ise limit $0$.</div>
+        <p class="why">$\cos$ veya $\sin$ hep $[-1,1]$ arasındadır. Bölü büyüyen bir şey varsa, iki yandan 0’a sıkışır.</p>
+      </article>
+
+      <article class="item">
+        <h3>Eşlenik (kök farkı)</h3>
+        <div class="formula">$n - \sqrt{n^2 + bn + c} \to -\dfrac{b}{2}$</div>
+        <p class="why">İkisi de sonsuz gibi görünür. Eşlenikle çarp; pay sadeleşir, limit çıkar. Örnek: $n-\sqrt{n^2-4n}\to 2$.</p>
+      </article>
+
+      <article class="item">
+        <h3>$e$ kalıbı</h3>
+        <div class="formula">$\left(1+\dfrac{a}{n}\right)^n \to e^a$</div>
+        <p class="why">“1 + küçük sayı, büyük kuvvet” görünce $e$ düşün. $\bigl(\frac{n+2}{n+1}\bigr)^n \to e$.</p>
+      </article>
+
+      <article class="item">
+        <h3>$n$. kök</h3>
+        <div class="formula">$n^{1/n}\to 1,\quad (\ln n)^{1/n}\to 1$</div>
+        <p class="why">Kök, yavaş büyüyen şeyleri de 1’e çeker.</p>
+      </article>
+
+      <article class="item">
+        <h3>Ardışık oran testi (diziler için)</h3>
+        <div class="formula">$L=\lim\dfrac{a_{n+1}}{a_n}$. $L&lt;1\Rightarrow a_n\to 0$, $L&gt;1\Rightarrow |a_n|\to\infty$. $L=1$ susar.</div>
+        <p class="why">Faktöriyel / üstel yarışlarında kullan. $\frac{n!}{n^n}$ için $L=1/e&lt;1$ → limit 0.</p>
+      </article>
+
+      <article class="item">
+        <h3>Arctan ve sonsuz</h3>
+        <div class="formula">$\arctan(\infty)=\dfrac{\pi}{2}$</div>
+        <p class="why">Arctan bir açı verir; sonsuza gitmez, en fazla $\pi/2$’ye yaklaşır.</p>
+      </article>
+    </section>
+
+    <section id="seriler" class="block">
+      <h2>2. Seriler · yakınsar mı?</h2>
+      <p class="lead">Seri, terimleri toplamaktır: $\sum a_n = a_1+a_2+\cdots$. Yakınsama = sonsuz toplamın sonlu bir sayıya oturması.</p>
+
+      <article class="item">
+        <h3>Terim testi (gerekli şart)</h3>
+        <div class="formula">$a_n \not\to 0$ ise seri <b>ıraksar</b>. $a_n\to 0$ ise henüz karar yok.</div>
+        <p class="why">Toplanacak parçalar küçülmüyorsa toplam şişer. Ama küçülmeleri yetmez; harmonik $\sum 1/n$ de ıraksar.</p>
+      </article>
+
+      <article class="item">
+        <h3>Geometrik seri</h3>
+        <div class="formula">$\sum_{n=0}^{\infty} r^n = \dfrac{1}{1-r}$ eğer $|r|&lt;1$. $n=N$’den başlarsa $\dfrac{r^N}{1-r}$.</div>
+        <p class="why">Her terim bir öncekini $r$ ile çarpar. $|r|\ge 1$ ise terimler küçülmez.</p>
+      </article>
+
+      <article class="item">
+        <h3>$p$-seri</h3>
+        <div class="formula">$\sum\dfrac{1}{n^p}$: $p&gt;1$ yakınsar, $p\le 1$ ıraksar.</div>
+        <p class="why">$p=2$ (Basel) yakınsar, $p=1$ (harmonik) ıraksar. Kuvvet say, karşılaştır.</p>
+      </article>
+
+      <article class="item">
+        <h3>Teleskop</h3>
+        <div class="formula">$\dfrac{1}{n(n+1)}=\dfrac{1}{n}-\dfrac{1}{n+1}$. Toplamda ara terimler silinir.</div>
+        <p class="why">Kısmi kesirlere ayır. Sonsuz toplamda sadece “silinmeyen” ilk parçalar kalır.</p>
+      </article>
+
+      <article class="item">
+        <h3>İntegral testi (ln’li)</h3>
+        <div class="formula">$\sum\dfrac{1}{n\ln n}$ ıraksar. $\sum\dfrac{1}{n(\ln n)^2}$ yakınsar.</div>
+        <p class="why">$\int \frac{dx}{x\ln x}=\ln(\ln x)\to\infty$. Log kuvveti 1’den büyükse kurtulur.</p>
+      </article>
+
+      <article class="item">
+        <h3>Oran / kök testi</h3>
+        <div class="formula">$L=\lim\bigl|\frac{a_{n+1}}{a_n}\bigr|$ veya $\lim\sqrt[n]{|a_n|}$. $L&lt;1$ yakınsar, $L&gt;1$ ıraksar, $L=1$ susar.</div>
+        <p class="why">Faktöriyel, $n^n$, $2^{n^2}$ gibi “hızlı” terimlerde ilk alet.</p>
+      </article>
+
+      <article class="item">
+        <h3>Küçük açı</h3>
+        <div class="formula">$x\to 0$ iken $\sin x\sim x$, $\tan x\sim x$, $\arcsin x\sim x$.</div>
+        <p class="why">$\sin(1/n)\sim 1/n$. Seriyi tanıdık bir $p$-seriye veya geometrik kuzenine çevirir.</p>
+      </article>
+
+      <article class="item">
+        <h3>$2^{\ln n}$ ipucu</h3>
+        <div class="formula">$2^{\ln n}=n^{\ln 2}$. $\ln 2&lt;1$ olduğu için $\sum 1/2^{\ln n}$ ıraksar.</div>
+        <p class="why">Üssü tabana taşı; elinde $p$-seri kalır.</p>
+      </article>
+    </section>
+
+    <section id="mutlak" class="block">
+      <h2>3. Mutlak, koşullu, ıraksak</h2>
+      <p class="lead">İşaretli seride üç kapı vardır. Önce işaretleri silip mutlak hali dene.</p>
+
+      <article class="item">
+        <h3>Mutlak yakınsak</h3>
+        <div class="formula">$\sum |a_n|$ yakınsıyorsa $\sum a_n$ de yakınsar (daha güçlü).</div>
+        <p class="why">İşaret olmasa da toplanıyorsa, işaretli hali de toplanır. Örnek: $\sum (-1)^n/n^2$.</p>
+      </article>
+
+      <article class="item">
+        <h3>Koşullu yakınsak</h3>
+        <div class="formula">$\sum a_n$ yakınsar ama $\sum |a_n|$ ıraksar.</div>
+        <p class="why">İşaret “kurtarıcıdır”. Klasik örnek: alterne harmonik $\sum (-1)^{n-1}/n$.</p>
+      </article>
+
+      <article class="item">
+        <h3>Alterne hata tavanı</h3>
+        <div class="formula">$S\approx S_n$ iken $|$hata$| \le$ ilk atlanan terimin mutlak değeri.</div>
+        <p class="why">Alterne ve $b_n$ azalıp 0’a gidiyorsa. “Kaç terim yeter?” sorusunda sonraki terime bak.</p>
+      </article>
+    </section>
+
+    <section id="kuvvet" class="block">
+      <h2>4. Kuvvet serisi · merkez ve yarıçap</h2>
+      <p class="lead">$\sum c_n(x-a)^n$ bir noktanın çevresinde yaşar. $a$ merkez, $R$ yarıçaptır.</p>
+
+      <article class="item">
+        <h3>Yarıçap</h3>
+        <div class="formula">Oran veya kök ile $R$ bul. $|x-a|&lt;R$ içerde yakınsar, $|x-a|&gt;R$ dışarda ıraksar.</div>
+        <p class="why">Uç noktalar ($|x-a|=R$) ayrıca denenir; oran testi orada susar.</p>
+      </article>
+
+      <article class="item">
+        <h3>Katsayı ↔ türev</h3>
+        <div class="formula">$f(x)=\sum a_n x^n$ ise $f^{(n)}(0)=n!\, a_n$.</div>
+        <p class="why">Seride $x^n$’in katsayısını gör, $n!$ ile çarp; $0$’daki $n$. türev budur.</p>
+      </article>
+    </section>
+
+    <section id="taylor" class="block">
+      <h2>5. Hazır Maclaurin / Taylor serileri</h2>
+      <p class="lead">Bunları tanımak, çoğu soruyu “yaz ve kaydır” haline getirir.</p>
+
+      <article class="item">
+        <h3>Üstel</h3>
+        <div class="formula">$$e^x=\sum_{n=0}^{\infty}\dfrac{x^n}{n!}\qquad\text{(tüm $x$)}$$</div>
+        <p class="why">Her kuvvet var, işaret hep artı. $e^{2x}$ için $x\to 2x$ koy.</p>
+      </article>
+
+      <article class="item">
+        <h3>Sinüs ve kosinüs</h3>
+        <div class="formula">
+          $$\sin x=\sum_{k=0}^{\infty}(-1)^k\dfrac{x^{2k+1}}{(2k+1)!}$$
+          $$\cos x=\sum_{k=0}^{\infty}(-1)^k\dfrac{x^{2k}}{(2k)!}$$
+        </div>
+        <p class="why">Sinüs tek kuvvetler, kosinüs çift. $x^3\sin(2x)$ = sinüs serisini $2x$ ile yaz, $x^3$ ile çarp.</p>
+      </article>
+
+      <article class="item">
+        <h3>Arctan ve ln</h3>
+        <div class="formula">
+          $$\arctan x=\sum_{n=0}^{\infty}(-1)^n\dfrac{x^{2n+1}}{2n+1},\quad |x|\le 1$$
+          $$\ln(1+x)=\sum_{n=1}^{\infty}(-1)^{n-1}\dfrac{x^n}{n},\quad -1&lt;x\le 1$$
+        </div>
+        <p class="why">$\arctan(x/5)$ için $x\to x/5$. Uçlara dikkat: arctan uçları alır, ln sol ucu almaz.</p>
+      </article>
+
+      <article class="item">
+        <h3>$n$’li geometrik kuzenler ($|x|&lt;1$)</h3>
+        <div class="formula">
+          $$\sum_{n=0}^{\infty}x^n=\dfrac{1}{1-x}$$
+          $$\sum_{n=0}^{\infty}(n+1)x^n=\dfrac{1}{(1-x)^2}$$
+          $$\sum_{n=1}^{\infty}n x^n=\dfrac{x}{(1-x)^2}$$
+          $$\sum_{n=1}^{\infty}n^2 x^n=\dfrac{x(1+x)}{(1-x)^3}$$
+          $$\sum_{n=0}^{\infty}(n+1)^2 x^n=\dfrac{1+x}{(1-x)^3}$$
+        </div>
+        <p class="why">$\sum (n+1)^2/\pi^n$ gibi toplamlar: formülde $x=1/\pi$ koy. $\frac{1}{(x-2)^2}$ için $x/2$ ölçeği kullan.</p>
+      </article>
+    </section>
+
+    <section id="vektorler" class="block">
+      <h2>6. Vektörler</h2>
+      <p class="lead">Vektör = yön + uzunluk. İşlemler bileşen bileşen veya geometrik anlamlarıyla okunur.</p>
+
+      <article class="item">
+        <h3>Uzunluk ve nokta çarpım</h3>
+        <div class="formula">
+          $|\mathbf u|=\sqrt{u_1^2+u_2^2+u_3^2}$
+          $$\mathbf u\cdot\mathbf v=|\mathbf u||\mathbf v|\cos\theta$$
+        </div>
+        <p class="why">Çarpım 0 ise açı $90^\circ$ (dik). Pozitif → dar açı, negatif → geniş açı.</p>
+      </article>
+
+      <article class="item">
+        <h3>İzdüşüm (paralel / dik parça)</h3>
+        <div class="formula">
+          $$\mathrm{proj}_{\mathbf v}\mathbf u=\dfrac{\mathbf u\cdot\mathbf v}{\mathbf v\cdot\mathbf v}\,\mathbf v$$
+          Dik kalan: $\mathbf u-\mathrm{proj}_{\mathbf v}\mathbf u$.
+        </div>
+        <p class="why">$\mathbf u$’yu $\mathbf v$ boyunca ve $\mathbf v$’ye dik iki parçaya ayırır. İkisinin nokta çarpımı 0 olmalıdır.</p>
+      </article>
+
+      <article class="item">
+        <h3>Çapraz çarpım</h3>
+        <div class="formula">
+          $\mathbf u\times\mathbf v$ her ikisine de diktir.
+          $|\mathbf u\times\mathbf v|=$ paralelkenar alanı.
+        </div>
+        <p class="why">Üçgende alan bunun yarısıdır. Dik üçgende de $\frac12|\mathbf{AB}|\,|\mathbf{AC}|$ ile kontrol edilir.</p>
+      </article>
+
+      <article class="item">
+        <h3>Eşit açı yapan birim vektör</h3>
+        <div class="formula">Üç vektöre aynı açıyı yapan birim $\mathbf n$: $\mathbf n\cdot\mathbf u=\mathbf n\cdot\mathbf v=\mathbf n\cdot\mathbf w$ ve $|\mathbf n|=1$.</div>
+        <p class="why">Uzunluklar eşitse iş kolaylaşır: farklara dik bir yön ara, sonra birim yap. $\pm$ ikisi de olur.</p>
+      </article>
+
+      <article class="item">
+        <h3>Dört nokta aynı düzlemde mi?</h3>
+        <div class="formula">$\overrightarrow{AB}\cdot\bigl(\overrightarrow{AC}\times\overrightarrow{AD}\bigr)=0$</div>
+        <p class="why">Skaler üçlü çarpım = hacim. Hacim 0 ise noktalar aynı düzlemdedir. Bilinmeyen $k$ için bu denklemi çöz.</p>
+      </article>
+    </section>
+
+    <footer class="foot-note">
+      <p class="quiet">Bu kâğıt antrenman sorularını çözerken yanında açılsın diye yazıldı. Ezberlemeden önce bir örneğe uygula.</p>
+      <a class="btn" href="index.html">Antrenmana dön</a>
+    </footer>
+  </div>
+</body>
+</html>

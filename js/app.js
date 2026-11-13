@@ -161,6 +161,7 @@ function renderHome() {
       <div class="bar" aria-hidden="true"><span style="width:${pct}%"></span></div>
       <div class="row">
         <button class="btn" id="go">${done ? "Devam et" : "İlk soru"}</button>
+        <a class="btn ghost" href="formulas.html">Formül kâğıdı</a>
         <span class="quiet">${done} / ${total} düğüm · ${total * 20} soru</span>
       </div>
     </section>
