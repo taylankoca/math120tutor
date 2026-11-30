@@ -1,0 +1,96 @@
+import { lesson, row } from "../lesson.js";
+import { r } from "../util.js";
+
+const o = row;
+
+const kismi = lesson({
+  id: "c12-kismi",
+  chapter: "c12",
+  kind: "antrenman",
+  title: "Kısmi türev",
+  blurb: "Bir değişkeni tut, ötekine göre türev al. Zincir de aynı fikir.",
+  sheet: "grad",
+}, [
+  o(r`\(f(x,y)=x^2\). \(f_x(3,5)\)?`, "6", ["10", "9", "0"], r`y sabit sayılır. \(f_x=2x\), \(x=3\) iken 6.`),
+  o(r`\(f(x,y)=x^2 y\). \(f_x(2,3)\)?`, "12", ["4", "6", "18"], r`\(f_x=2xy=2\cdot 2\cdot 3\).`),
+  o(r`\(f(x,y)=x^2 y\). \(f_y(2,3)\)?`, "4", ["12", "6", "9"], r`x sabit. \(f_y=x^2=4\).`),
+  o(r`Tahtadaki \(f(x,y)=x^2 y\) için \(f_x(-1,-1)\)?`, "2", ["-2", "1", "-1"], r`\(2xy\) içine \((-1,-1)\): \(2(-1)(-1)=2\).`),
+  o(r`Aynı \(f(x,y)=x^2 y\) için \(f_y(-1,-1)\)?`, "1", ["-1", "2", "0"], r`\(f_y=x^2=(-1)^2=1\).`),
+  o(r`\(f(x,y)=e^{xy}\). \(f_x(0,1)\)?`, "1", ["0", "e", "y"], r`\(f_x=y e^{xy}\). Noktada \(1\cdot e^0=1\).`),
+  o(r`\(f(x,y)=\sin(x+y)\). \(f_x(0,0)\)?`, "1", ["0", "-1", "2"], r`\(f_x=\cos(x+y)=\cos 0=1\).`),
+  o(r`\(f(x,y)=\dfrac{x}{y}\). \(f_x(2,4)\)?`, r`\dfrac14`, [r`\dfrac12`, "2", r`-\dfrac{1}{8}`], r`y sabit, türev \(1/y=1/4\).`),
+  o(r`\(f(x,y,z)=x^3+y^3+z^2\). \(f_z(1,-1,2)\)?`, "4", ["2", "8", "3"], r`\(f_z=2z=4\).`),
+  o(r`\(f(x,y)=x^2 y\). Karışık türev \(f_{xy}\)?`, r`2x`, [r`2y`, r`x^2`, "2"], r`Önce \(f_x=2xy\), sonra y'ye göre \(2x\). \(f_{yx}\) de aynıdır.`),
+  o(r`\(z=x^2+y^2\), \(x=\cos t\), \(y=\sin t\). \(\dfrac{dz}{dt}\)?`, "0", [r`2t`, "1", r`\sin 2t`], r`Aslında \(z=1\). Zincir: \(2x(-\sin t)+2y\cos t=-2\cos t\sin t+2\sin t\cos t=0\).`),
+  o(r`\(z=xy\), \(x=t^2\), \(y=t\). \(t=2\) iken \(\dfrac{dz}{dt}\)?`, "12", ["8", "4", "6"], r`\(z=t^3\), türev \(3t^2\). \(t=2\) iken 12.`),
+  o(r`\(w=x^2 y\), \(x=s+t\), \(y=s\). \((s,t)=(1,1)\) iken \(\partial w/\partial t\)?`, "4", ["2", "8", "0"], r`\(x=2\), \(y=1\). \(\partial w/\partial t=2xy\cdot 1+x^2\cdot 0=4\).`),
+  o(r`\(f(x,y)=\ln(x^2+y^2)\). \(f_x(1,0)\)?`, "2", ["1", "0", r`\dfrac12`], r`\(f_x=\dfrac{2x}{x^2+y^2}=\dfrac{2}{1}\).`),
+  o(r`Kısmi türevde y sabit tutulunca elindeki şey nedir?`, "tek değişkenli türev", ["integral", "limit yoktur", "gradyanın boyu"], r`Öteki değişken sayı gibi davranır. Geri kalan, MATH 119 türevidir.`),
+  o(r`\(f(x,y)=x^2+3xy\). \(f_{xx}\)?`, "2", ["3", r`6x`, "0"], r`\(f_x=2x+3y\), bir daha x: 2.`),
+  o(r`Aynı fonksiyonda \(f_{xy}\)?`, "3", ["2", r`3x`, "0"], r`\(f_x=2x+3y\) ifadesinin y türevi 3.`),
+  o(r`\(z=(x+y)^2\). \(z_x(1,1)\)?`, "4", ["2", "8", "1"], r`\(z_x=2(x+y)=4\).`),
+  o(r`\(f_x\) ve \(f_y\) sürekliyse \(f_{xy}\) ile \(f_{yx}\) için ne denir?`, "eşittir", ["birbirinin eksisidir", "biri sıfırdır", "karşılaştırılamaz"], r`Clairaut. Tahtadaki polinomlarda ikisini de hesaplaman gerekmez.`),
+  o(r`\(f(x,y,z)=x^2+y^2+z^2\). Üç kısmi türev bir arada hangi vektörü kurar?`, r`\langle 2x,2y,2z\rangle`, [r`\langle x,y,z\rangle`, r`\langle 2,2,2\rangle`, r`x^2+y^2+z^2`], r`Bu vektör gradyandır. Nokta koyunca yön çıkar.`),
+]);
+
+const gradyan = lesson({
+  id: "c12-gradyan",
+  chapter: "c12",
+  kind: "antrenman",
+  title: "Gradyan",
+  blurb: "En hızlı artışın yönü ve hızı. Tahtadaki küre ve sıcaklık.",
+  sheet: "grad",
+}, [
+  o(r`\(f(x,y)=x+y\). Gradyan?`, r`\langle 1,1\rangle`, [r`\langle x,y\rangle`, r`\langle 0,0\rangle`, "1"], r`Kısmi türevler 1 ve 1.`),
+  o(r`\(f(x,y)=x^2+y^2\). \(\nabla f(1,2)\)?`, r`\langle 2,4\rangle`, [r`\langle 1,2\rangle`, r`\langle 2,2\rangle`, r`\langle 1,4\rangle`], r`\(\langle 2x,2y\rangle\).`),
+  o(r`Bir noktada \(|\nabla f|=5\) ise en hızlı artışın hızı?`, "5", ["25", "0", r`\sqrt 5`], r`Maksimum hız, gradyanın boyudur.`),
+  o(r`Fonksiyon en hızlı hangi yönde artar?`, "gradyan yönünde", ["gradyana dik", "eksi x ekseni", "her yönde aynı"], r`\(\cos\theta=1\) olunca yönlü türev en büyüktür. O yön \(\nabla f\) yönüdür.`),
+  o(r`En hızlı azalışın yönü?`, r`-\nabla f`, [r`\nabla f`, "gradyana dik", "sıfır vektör"], r`\(\cos\theta=-1\). Yön ters döner, hız \(-|\nabla f|\) olur.`),
+  o(r`Birim vektör \(u\), \(\nabla f\)'ye dik. Yönlü türev?`, "0", [r`|\nabla f|`, "1", "yok"], r`\(\cos 90^\circ=0\). Düzey eğrisine teğet gidince fonksiyon o an değişmez.`),
+  o(r`Kısayol \(D_u f=\nabla f\cdot u\) için \(u\) nasıl olmalı?`, "birim vektör", ["herhangi bir yön", "gradyanın kendisi", "sıfır"], r`Boyu 1 değilse önce böl. Yoksa kosinüs kaybolur.`),
+  o(r`\(f(x,y)=x^2 y\) ve \((-1,-1)\). \(\nabla f\)?`, r`\langle 2,1\rangle`, [r`\langle -2,-1\rangle`, r`\langle 2,-1\rangle`, r`\langle 1,2\rangle`], r`Tahta: \(f_x=2\), \(f_y=1\).`),
+  o(r`Aynı noktada \(u=\left\langle\dfrac{1}{\sqrt 5},\dfrac{2}{\sqrt 5}\right\rangle\). \(D_u f\)?`, r`\dfrac{4}{\sqrt 5}`, [r`\dfrac{2}{\sqrt 5}`, "4", r`\sqrt 5`], r`\(\langle 2,1\rangle\cdot u=\dfrac{2}{\sqrt 5}+\dfrac{2}{\sqrt 5}\).`),
+  o(r`Aynı hesabı \(u\) sanıp \(\langle 1,2\rangle\) ile nokta çarpım 4 çıkar. Bu neden yönlü türev değildir?`, "vektör birim değil", ["gradyan yanlış", "fonksiyon türevlenemez", "cos 0"], r`\(|\langle 1,2\rangle|=\sqrt 5\). Bölünmemiş çarpım, hızı \(\sqrt 5\) kat şişirir.`),
+  o(r`\(f(x,y,z)=x^2+y^2+z^2\). \(\nabla f(1,-1,2)\)?`, r`\langle 2,-2,4\rangle`, [r`\langle 1,-1,2\rangle`, r`\langle 2,2,4\rangle`, r`\langle 2,-1,2\rangle`], r`\(\langle 2x,2y,2z\rangle\).`),
+  o(r`Aynı noktada en hızlı artışın hızı?`, r`2\sqrt 6`, [r`\sqrt 6`, "6", r`4\sqrt 6`], r`\(\sqrt{4+4+16}=\sqrt{24}=2\sqrt 6\).`),
+  o(r`Bu hızın yönündeki birim vektör?`, r`\left\langle\dfrac{1}{\sqrt 6},-\dfrac{1}{\sqrt 6},\dfrac{2}{\sqrt 6}\right\rangle`, [r`\langle 2,-2,4\rangle`, r`\left\langle\dfrac{1}{\sqrt 6},\dfrac{1}{\sqrt 6},\dfrac{2}{\sqrt 6}\right\rangle`, r`\langle 1,-1,2\rangle`], r`\(\langle 2,-2,4\rangle\) boyu \(2\sqrt 6\). Bölünce \(\langle 1,-1,2\rangle/\sqrt 6\).`),
+  o(r`\((1,-1,2)\) noktasından \((3,1,1)\) noktasına giden birim yönde \(f\)'nin değişim hızı?`, r`-\dfrac{4}{3}`, [r`\dfrac{4}{3}`, r`2\sqrt 6`, "0"], r`Yön \(\langle 2,2,-1\rangle/3\). Nokta çarpım \((4-4-4)/3=-4/3\).`),
+  o(r`\(T(x,y)=x^2 e^{-y}\). \(\nabla T(2,1)\)?`, r`\left\langle\dfrac{4}{e},-\dfrac{4}{e}\right\rangle`, [r`\left\langle\dfrac{4}{e},\dfrac{4}{e}\right\rangle`, r`\langle 4,-4\rangle`, r`\left\langle\dfrac{2}{e},-\dfrac{4}{e}\right\rangle`], r`\(T_x=2xe^{-y}=4/e\), \(T_y=-x^2 e^{-y}=-4/e\).`),
+  o(r`Sıcaklık \((2,1)\) noktasında en hızlı hangi hızla artar?`, r`\dfrac{4\sqrt 2}{e}`, [r`\dfrac{4}{e}`, r`\dfrac{\sqrt 2}{e}`, r`\dfrac{8}{e}`], r`\(\sqrt{2\cdot 16/e^2}=4\sqrt 2/e\).`),
+  o(r`Bu artışın birim yönü?`, r`\left\langle\dfrac{1}{\sqrt 2},-\dfrac{1}{\sqrt 2}\right\rangle`, [r`\left\langle\dfrac{1}{\sqrt 2},\dfrac{1}{\sqrt 2}\right\rangle`, r`\langle 1,-1\rangle`, r`\langle 0,-1\rangle`], r`\(\langle 4/e,-4/e\rangle\) yönü \(\langle 1,-1\rangle\). Boyu \(\sqrt 2\)'ye böl.`),
+  o(r`\(D_u f=|\nabla f|/2\) ve \(u\) birim. \(u\) ile gradyan arasındaki açı?`, r`60^\circ`, [r`30^\circ`, r`45^\circ`, r`0^\circ`], r`\(\cos\theta=1/2\).`),
+  o(r`Düzey eğrisine teğet bir yönde yürünürse fonksiyonun değişim hızı?`, "0", [r`|\nabla f|`, "eğrinin eğimi", "1"], r`Teğet, gradyana diktir. Tahta bunu düzey eğrisinin normali diye yazar.`),
+  o(r`\(f(x,y)=\dfrac{\sin(xy)}{x^2+y^2}\) (\(f(0,0)=0\)) için \((0,0)\)'da \(D_u f=\nabla f\cdot u\) yazılır mı?`, "hayır", ["evet, gradyan sıfır", "sadece birimse", "sadece x ekseninde"], r`Köşegende limit \(1/2\), fonksiyon sürekli değil. Kısmi türevler var diye kısayol açılmaz.`),
+]);
+
+const kapali = lesson({
+  id: "c12-kapali",
+  chapter: "c12",
+  kind: "antrenman",
+  title: "Teğet düzlem ve kapalı fonksiyon",
+  blurb: "Düzey yüzeyi, normal, ve y'yi x cinsinden çözmek.",
+  sheet: "grad",
+}, [
+  o(r`\(x^2+y^2=1\) eğrisinde \(\dfrac{dy}{dx}\)?`, r`-\dfrac{x}{y}`, [r`\dfrac{x}{y}`, r`-\dfrac{y}{x}`, r`2x`], r`\(F=x^2+y^2-1\), \(y'=-F_x/F_y\).`),
+  o(r`Aynı çemberde \((0,1)\) noktasında eğim?`, "0", ["1", "tanımsız", "-1"], r`\(-0/1=0\). Teğet yataydır.`),
+  o(r`\((1,0)\) noktasında y, x'in fonksiyonu olarak yazılır mı?`, "hayır", ["evet, eğim 0", "evet, eğim -1", "sadece sağda"], r`\(F_y=2y=0\). Dikey teğet: y, x'in fonksiyonu olamaz.`),
+  o(r`\(x^3+xy+y^2=4\) ve \((0,2)\). \(\dfrac{dy}{dx}\)?`, r`-\dfrac12`, [r`\dfrac12`, "-2", "0"], r`\(F_x=3x^2+y=2\), \(F_y=x+2y=4\). Oran \(-2/4\).`),
+  o(r`\(F(x,y,z)=0\) ve \(F_z\neq 0\). \(\partial z/\partial x\)?`, r`-\dfrac{F_x}{F_z}`, [r`-\dfrac{F_z}{F_x}`, r`\dfrac{F_x}{F_y}`, r`F_x+F_z`], r`x'e göre türet: \(F_x+F_z z_x=0\).`),
+  o(r`\(x^2+y^2+z^2=6\), nokta \((1,-1,2)\). \(\partial z/\partial x\)?`, r`-\dfrac12`, [r`\dfrac12`, "-2", "2"], r`\(-F_x/F_z=-2x/(2z)=-x/z=-1/2\).`),
+  o(r`Aynı noktada \(\partial z/\partial y\)?`, r`\dfrac12`, [r`-\dfrac12`, "-2", "1"], r`\(-y/z=-(-1)/2=1/2\).`),
+  o(r`Kürenin \((1,-1,2)\) noktasındaki teğet düzlemi?`, "x-y+2z=6", ["x-y+2z=0", "2x-2y+4z=6", "x+y+2z=6"], r`\(\nabla F=\langle 2,-2,4\rangle\). \(2(x-1)-2(y+1)+4(z-2)=0\), sadeleştir.`),
+  o(r`Bu düzlemin gradyanla aynı yöndeki bir normali?`, r`\langle 1,-1,2\rangle`, [r`\langle 1,1,2\rangle`, r`\langle 1,-1,0\rangle`, r`\langle 2,2,4\rangle`], r`\(\nabla F=\langle 2,-2,4\rangle\). Aynı yön, boyu küçültülmüş hali \(\langle 1,-1,2\rangle\).`),
+  o(r`\((1,-1,2)\) noktası bu düzlemde mi?`, "evet", ["hayır", "sadece orijin", "bilinemez"], r`\(1-(-1)+4=6\).`),
+  o(r`\(z=x^2+y^2\) yüzeyine \((1,2)\) noktasında teğet düzlem?`, "z=5+2(x-1)+4(y-2)", ["z=5+4(x-1)+2(y-2)", "z=2x+4y", "z=x^2+y^2"], r`Değer 5, \(z_x=2\), \(z_y=4\).`),
+  o(r`\(f(x,y)=e^{x+y}\) için \((0,0)\) civarı doğrusal yaklaşım?`, "1+x+y", ["x+y", "e+x+y", "1+xy"], r`Değer 1, iki kısmi türev de 1.`),
+  o(r`\(F_z(P)\neq 0\) ve kısmi türevler sürekliyse \(F=0\) ne verir?`, "z, x ve y'nin fonksiyonu", ["x, z'nin fonksiyonu olmak zorunda", "çözüm yoktur", "gradyan sıfır"], r`Kapalı fonksiyon teoremi. Tahtadaki \(F_3\neq 0\) şartı budur.`),
+  o(r`\(F(x,y,z(x,y))=0\) eşitliğini x'e göre türetince hangi terim gelir?`, r`F_x+F_z z_x`, [r`F_x+F_y z_x`, r`F_z tek başına`, r`z_x/F_x`], r`z de x'e bağlıdır. Zincirin ikinci kolu \(F_z z_x\).`),
+  o(r`\(x^2+y^2=2\) üzerinde \((1,1)\). Eğim?`, "-1", ["1", "0", "-2"], r`\(-x/y=-1\).`),
+  o(r`\(x+y+z=1\). Formülle \(z_x\)?`, "-1", ["1", "0", r`-\dfrac12`], r`\(F_x=1\), \(F_z=1\), oran \(-1\). Açık hali \(z=1-x-y\) de aynı.`),
+  o(r`\(x^2+y^2+z^2=0\) denklemi \((0,0,0)\) civarında z'yi fonksiyon yapar mı?`, "hayır", ["evet, z=0", "evet, \(F_z\neq 0\)", "sadece x>0"], r`Tek çözüm noktadır ve \(F_z(0,0,0)=0\). Şart tutmuyor.`),
+  o(r`\(z=xy\) yüzeyine \((2,3,6)\) noktasında teğet düzlem?`, "z=6+3(x-2)+2(y-3)", ["z=6+2(x-2)+3(y-3)", "z=xy", "z=6+6(x-2)"], r`\(z_x=y=3\), \(z_y=x=2\).`),
+  o(r`\(F=z-xy\) için bu noktadaki gradyan?`, r`\langle -3,-2,1\rangle`, [r`\langle 3,2,1\rangle`, r`\langle -2,-3,1\rangle`, r`\langle 6,6,1\rangle`], r`\(\langle -y,-x,1\rangle=\langle -3,-2,1\rangle\). Düzleme diktir.`),
+  o(r`Teğet düzlemdeki hata, noktadan uzaklaşınca nasıl davranır?`, "uzaklıktan hızlı küçülür", ["sabit kalır", "uzaklıkla doğru orantılı büyür", "hep sıfırdır"], r`Türevlenebilirlik tam olarak budur: düzlem, fonksiyonu uzaklığın ötesinde yakalar.`),
+]);
+
+export const chapter12 = [kismi, gradyan, kapali];
