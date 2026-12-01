@@ -30,7 +30,7 @@ export const study10 = {
     blocks: [
       p("Doğru, bir noktadan bir yön vektörü boyunca gider: \\(r(t)=P+t\\, d\\). Düzlem, bir noktadan bir normale diktir: \\(n\\cdot(r-P)=0\\)."),
       formula("a(x-x_0)+b(y-y_0)+c(z-z_0)=0"),
-      why("Bölüm 12'de normal, elle verilmez. Yüzeyin gradyanı olur. Buradaki düzlem dili, teğet düzlemin dilidir."),
+      why("Bölüm 13'te normal, elle verilmez. Yüzeyin gradyanı olur. Buradaki düzlem dili, teğet düzlemin dilidir."),
       p("Kuadrik yüzey, ikinci derece denklemdir: elipsoid, paraboloit, koni, silindir. Bir değişken eksikse silindirdir; eksen, eksik değişkenin eksenidir."),
     ],
   },

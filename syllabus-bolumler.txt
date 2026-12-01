@@ -1,0 +1,51 @@
+Ch. 9: Sequences, Series, and Power Series
+    9.1 Sequences and Convergence
+    9.2 Infinite Series
+    9.3 Convergence Tests for Positive Series
+    9.4 Absolute and Conditional Convergence
+    9.5 Power Series
+    9.6 Taylor and Maclaurin Series
+    9.7 Applications of Taylor and Maclaurin Series
+
+Ch. 10: Vectors and Coordinate Geometry in 3-Space
+    10.1 Analytic Geometry in Three Dimensions
+    10.2 Vectors
+    10.3 The Cross Product in 3-Space
+    10.4 Planes and Lines
+    10.5 Quadric Surfaces
+
+Ch. 13: Partial Differentiation
+    13.1 Functions of Several Variables
+    13.2 Limits and Continuity
+    13.3 Partial Derivatives
+    13.4 Higher-Order Derivatives
+    13.5 The Chain Rule
+    13.6 Linear Approximations
+    13.7 Gradients and Directional Derivatives
+    13.8 Implicit Functions (Systems of Equations is not included)
+
+Ch. 14: Applications of Partial Derivatives
+    14.1 Extreme Values
+    14.2 Extreme Values of Functions Defined on Restricted Domains
+    14.3 Lagrange Multipliers
+
+Ch. 15: Multiple Integration
+    15.1 Double Integrals
+    15.2 Iteration of Double Integrals in Cartesian Coordinates
+    15.4 Double Integrals in Polar Coordinates
+    15.5 Triple Integrals
+    15.6 Change of Variables in Triple Integrals
+
+Ch. 12: Vector Functions and Curves
+    12.1 Vector Functions of One Variable
+    12.3 Curves and Parametrizations
+
+Ch. 16: Vector Fields
+    16.1 Vector and Scalar Fields
+    16.2 Conservative Fields
+    16.3 Line Integrals
+    16.4 Line Integrals of Vector Fields
+
+Ch. 17: Vector Calculus
+    17.1 Gradient, Divergence, and Curl
+    17.3 Green's Theorem in the Plane

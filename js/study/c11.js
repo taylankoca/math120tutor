@@ -5,7 +5,7 @@ const ex = (title, steps) => ({ type: "example", title, steps });
 
 export const study11 = {
   "s11-egri": {
-    kicker: "11.1 · 11.3",
+    kicker: "12.1 · 12.3",
     title: "Eğri, hız, uzunluk",
     blocks: [
       p("Uzay eğrisi, parametreye bağlı bir konumdur: \\(r(t)=\\langle x(t), y(t), z(t)\\rangle\\). Her \\(t\\), eğrinin üzerinde bir andır."),

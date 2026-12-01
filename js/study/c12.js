@@ -7,7 +7,7 @@ const ex = (title, steps) => ({ type: "example", title, steps });
 
 export const study12 = {
   "s12-fonk": {
-    kicker: "12.1 · 12.2",
+    kicker: "13.1 · 13.2",
     title: "Birden fazla değişken",
     blocks: [
       p("Tek değişkenli fonksiyonda girdi bir sayı, çıktı bir sayıdır. Burada girdi bir nokta. \\(f(x,y)\\) düzlemdeki her noktaya bir yükseklik verir; grafik bir yüzeydir. \\(f(x,y,z)\\) ise uzaydaki her noktaya bir sayı verir: sıcaklık, basınç, \\(x^2+y^2+z^2\\) gibi bir uzaklığın karesi."),
@@ -19,7 +19,7 @@ export const study12 = {
     ],
   },
   "s12-kismi": {
-    kicker: "12.3 · 12.5",
+    kicker: "13.3 · 13.5",
     title: "Kısmi türev ve zincir",
     blocks: [
       p("Kısmi türev, bir eksen boyunca yokuştur. \\(y\\)'yi sayı gibi tut, \\(x\\)'e göre türev al: bu \\(f_x\\) veya \\(f_1\\)."),
@@ -38,7 +38,7 @@ export const study12 = {
     ],
   },
   "s12-duzlem": {
-    kicker: "12.6",
+    kicker: "13.6",
     title: "Teğet düzlem",
     blocks: [
       p("Türevlenebilir yüzey, noktaya çok yakından bakınca düzdür. O düzlem teğet düzlemdir. Doğrusal yaklaşım, fonksiyonun yerine bu düzlemi koymaktır."),
@@ -57,7 +57,7 @@ export const study12 = {
     ],
   },
   "s12-gradyan": {
-    kicker: "12.7 · tahta",
+    kicker: "13.7 · tahta",
     title: "Gradyan",
     blocks: [
       p("Gradyan, kısmi türevlerin vektörüdür. İki değişkende \\(\\langle f_x, f_y\\rangle\\), üç ve daha fazlasında hepsi."),
@@ -69,7 +69,7 @@ export const study12 = {
       formula("D_u f=\\nabla f\\cdot u=|\\nabla f|\\cos\\theta"),
       p("Buradan üç geometrik sonuç çıkar. Tahta aynen böyle sıralar."),
       formula("\\begin{aligned} &\\cos\\theta=1 &&\\text{en hızlı artış, yön }\\nabla f,\\ \\text{hız }|\\nabla f|\\\\ &\\cos\\theta=-1 &&\\text{en hızlı azalış, yön }-\\nabla f,\\ \\text{hız }-|\\nabla f|\\\\ &\\cos\\theta=0 &&u\\perp\\nabla f,\\ \\text{hız }0 \\end{aligned}"),
-      why("Üçüncü satır düzey eğrisinin tağetidir. Eğri boyunca fonksiyon sabit kaldığı için hız sıfırdır. Demek ki gradyan, düzey eğrisine ve düzey yüzeyine diktir. Teğet düzlemin normali bu yüzden gradyandır."),
+      why("Üçüncü satır düzey eğrisinin teğetidir. Eğri boyunca fonksiyon sabit kaldığı için hız sıfırdır. Demek ki gradyan, düzey eğrisine ve düzey yüzeyine diktir. Teğet düzlemin normali bu yüzden gradyandır."),
       warn("Formüldeki \\(u\\) birim olmalı. Yön \\(\\langle 1,2\\rangle\\) diye verildiyse önce \\(\\sqrt 5\\)'e böl. Bölmezsen hızı \\(\\sqrt 5\\) kat büyük yazarsın."),
       ex("Tahta, sol pano: \\(f=x^2 y\\) ve \\((-1,-1)\\)", [
         "\\(f_x=2xy=2\\), \\(f_y=x^2=1\\). Gradyan \\(\\langle 2,1\\rangle\\).",
@@ -94,7 +94,7 @@ export const study12 = {
     ],
   },
   "s12-tuzak": {
-    kicker: "12.7 · tanım",
+    kicker: "13.7 · tanım",
     title: "Kısayol ne zaman yasak",
     blocks: [
       p("Yönlü türevin tanımı, gradyan formülünden öncedir. Noktadan \\(u\\) yönünde küçük bir adım at, farkı adıma böl, limiti al."),
@@ -114,7 +114,7 @@ export const study12 = {
     ],
   },
   "s12-kapali": {
-    kicker: "12.8 · tahta",
+    kicker: "13.8 · tahta",
     title: "Kapalı fonksiyon",
     blocks: [
       p("Bazen \\(y=\\) diye çözemezsin. Elinde \\(F(x,y)=0\\) vardır. Soru şudur: bu eğri, \\((a,b)\\) civarında \\(y=y(x)\\) diye tek bir fonksiyon mudur?"),

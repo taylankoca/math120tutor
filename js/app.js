@@ -1,5 +1,5 @@
-import { chapters, lessons, chapterById, sectionByStudy } from "./catalog.js";
-import { studyById } from "./study/index.js";
+import { chapters, lessons, chapterById, sectionByStudy } from "./catalog.js?v=5";
+import { studyById } from "./study/index.js?v=5";
 import { sheets } from "./sheet.js";
 import { present, renderRich } from "./util.js";
 
@@ -194,13 +194,13 @@ function renderHome() {
 
   const boardBlurb = rich(String.raw`Küre \(x^2+y^2+z^2=6\), sıcaklık \(x^2 e^{-y}\), kapalı fonksiyon ve parçalı tuzak. Önce oku, sonra soru.`);
   const hero = boardRead
-    ? `<h2>${done === total ? "Bölüm 14'e kadar tamam." : "Sıradaki alıştırma"}</h2>
+    ? `<h2>${done === total ? "Çizelgedeki alıştırmalar bitti." : "Sıradaki alıştırma"}</h2>
        <p class="quiet">${done === total ? "Tahta örneklerini bir kez daha, kartsız çöz." : next.title + " · " + next.blurb}</p>
        <div class="row">
          <button class="btn" id="go">${done === total ? "Baştan çöz" : "Sorulara geç"}</button>
          <button class="btn ghost" id="board">Gradyan dersini aç</button>
        </div>`
-    : `<p class="kicker">Tahtadaki ders · Bölüm 12</p>
+    : `<p class="kicker">Tahtadaki ders · 13.7</p>
        <h2>Gradyan, yönlü türev, teğet düzlem</h2>
        <p class="quiet">${boardBlurb}</p>
        <div class="row">
@@ -212,7 +212,7 @@ function renderHome() {
     <header class="top">
       <div>
         <h1 class="brand">MATH120 <span>Ders</span></h1>
-        <p class="quiet">Adams, 14. bölüme kadar. Önce ders, sonra 20 soru. Yanlış olan, açıklamasıyla geri gelir.</p>
+        <p class="quiet">Haftalık çizelgedeki sıra. Önce ders, sonra 20 soru. Yanlış olan, açıklamasıyla geri gelir.</p>
       </div>
       <div class="streak"><span class="quiet">gün serisi</span><b>${progress.streak.count}</b></div>
     </header>
@@ -220,7 +220,7 @@ function renderHome() {
     <section class="hero">
       ${hero}
       <div class="bar" aria-hidden="true"><span style="width:${pct}%"></span></div>
-      <p class="quiet">${done} / ${total} alıştırma · numara syllabus'taki 8. baskı. 10. baskıda kısmi türev 13, tepe ve Lagrange 14, integral 15. bölümde.</p>
+      <p class="quiet">${done} / ${total} alıştırma · numaralar haftalık çizelgeden. Eğriler 12. bölüm, integralden sonra.</p>
     </section>
     <div class="chapters">${cards}</div>
     <div class="row">
@@ -409,7 +409,7 @@ function renderDone() {
         ${next ? `<button class="btn" id="go">Sıradaki: ${next.title}</button>` : ""}
         <button class="btn ghost" id="home">${allDone ? "Yola dön" : "Yol"}</button>
       </div>
-      ${allDone ? `<p class="quiet">Bölüm 14'e kadar olan aletler sende. Tahta küresini kartsız bir kez daha çöz.</p>` : ""}
+      ${allDone ? `<p class="quiet">Çizelgedeki alıştırmalar sende. Tahta küresini kartsız bir kez daha çöz.</p>` : ""}
     </article>
   </div>`;
   const go = app.querySelector("#go");

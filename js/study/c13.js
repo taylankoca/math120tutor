@@ -7,7 +7,7 @@ const ex = (title, steps) => ({ type: "example", title, steps });
 
 export const study13 = {
   "s13-kritik": {
-    kicker: "13.1",
+    kicker: "14.1",
     title: "Tepe, çukur, eyer",
     blocks: [
       p("Yerel uçta yokuş yoktur. İki kısmi türev birden sıfırdır, yani gradyan sıfır vektördür. Bu noktalara kritik nokta denir."),
@@ -25,7 +25,7 @@ export const study13 = {
     ],
   },
   "s13-sinir": {
-    kicker: "13.2",
+    kicker: "14.2",
     title: "Kapalı bölge",
     blocks: [
       p("Sürekli bir fonksiyon, kapalı ve sınırlı bir kümede en büyük ve en küçük değerini alır. Adaylar iki yerden gelir: bölgenin içindeki kritik noktalar, ve sınır."),
@@ -40,10 +40,10 @@ export const study13 = {
     ],
   },
   "s13-lagrange": {
-    kicker: "13.3",
+    kicker: "14.3",
     title: "Lagrange",
     blocks: [
-      p("Kısıt \\(g(x,y)=c\\), bir düzey eğrisidir. O eğri üzerinde yürürken \\(f\\) uç değerdeyse, teğet yönde \\(f\\)'nin değişim hızı sıfırdır. Bölüm 12 bunu söylemişti: teğet, \\(\\nabla f\\)'ye diktir. Aynı teğet \\(\\nabla g\\)'ye de diktir. İki normal paraleldir."),
+      p("Kısıt \\(g(x,y)=c\\), bir düzey eğrisidir. O eğri üzerinde yürürken \\(f\\) uç değerdeyse, teğet yönde \\(f\\)'nin değişim hızı sıfırdır. Bölüm 13 bunu söylemişti: teğet, \\(\\nabla f\\)'ye diktir. Aynı teğet \\(\\nabla g\\)'ye de diktir. İki normal paraleldir."),
       formula("\\nabla f=\\lambda\\nabla g,\\qquad g(x,y)=c"),
       why("\\(\\lambda\\) sadece orantı sabitidir. Çöz, noktaları bul, \\(f\\) değerlerini kıyasla. Kapalı ve sınırlı kısıtta en büyük değer maksimum, en küçüğü minimumdur."),
       ex("\\(f=x+y\\) çemberi \\(x^2+y^2=1\\)", [

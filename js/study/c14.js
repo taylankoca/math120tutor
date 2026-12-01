@@ -7,7 +7,7 @@ const ex = (title, steps) => ({ type: "example", title, steps });
 
 export const study14 = {
   "s14-cift": {
-    kicker: "14.1 · 14.2",
+    kicker: "15.1 · 15.2",
     title: "Çift integral",
     blocks: [
       p("Çift integral, yüzeyin altındaki işaretli hacimdir. Fonksiyon 1 ise çıkan sayı alanın kendisidir. Riemann toplamı, tabanı küçük dikdörtgen, yüksekliği fonksiyon olan kutuları toplar."),
@@ -24,7 +24,7 @@ export const study14 = {
     ],
   },
   "s14-kutup": {
-    kicker: "14.4",
+    kicker: "15.4",
     title: "Kutupsal",
     blocks: [
       p("Bölge çember, halka ya da dilimse kartezyen sınırlar kök olur. Kutupta çember \\(r=\\) sabittir."),
@@ -38,7 +38,7 @@ export const study14 = {
     ],
   },
   "s14-uclu": {
-    kicker: "14.5 · 14.6",
+    kicker: "15.5 · 15.6",
     title: "Üçlü integral, silindir, küre",
     blocks: [
       p("Üçlü integral hacim ölçer. Fonksiyon 1 ise çıkan sayı bölgenin hacmidir. Kartezyen öğe \\(dx\\,dy\\,dz\\) dir; sıra, dilimlemeye göre değişir."),
