@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MATH120 · W10</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <style>
+    :root {
+      --bg: #f3efe4; --ink: #241f1a; --muted: #6d6458; --card: #fffdf8;
+      --line: #e4d9c6; --green: #2f7d46; --green-d: #246338; --green-s: #e5f4e8;
+      --red: #b94a3e; --red-s: #fdecea; --amber: #a56b12; --amber-s: #fff4df;
+      --shadow: 0 10px 30px rgba(60, 42, 20, 0.06);
+      font-family: "Avenir Next", Nunito, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); }
+    body { min-height: 100vh; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(720px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 72px; }
+    h1 { font-size: 1.7rem; margin: 0; letter-spacing: -0.03em; }
+    h1 span { color: var(--green); }
+    .quiet { color: var(--muted); line-height: 1.45; }
+    .card, .node, .choice {
+      background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+      box-shadow: var(--shadow);
+    }
+    .hero { padding: 22px; margin: 18px 0; }
+    .path { display: grid; gap: 10px; }
+    .node {
+      display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center;
+      padding: 14px 16px; text-align: left; width: 100%; border-bottom: 4px solid #efe4d2;
+    }
+    .node:disabled { cursor: default; opacity: 0.55; }
+    .node.done { outline: 3px solid #cfe6d4; }
+    .dot {
+      width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+      font-weight: 800; background: #f6f0e4; color: var(--muted);
+    }
+    .node.done .dot { background: var(--green); color: white; }
+    .node b { display: block; }
+    .tag { font-size: 0.78rem; font-weight: 800; color: var(--amber); }
+    .btn {
+      border: 0; background: var(--green); color: white; border-radius: 16px;
+      padding: 14px 18px; font-weight: 700; border-bottom: 4px solid var(--green-d);
+    }
+    .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); border-bottom-width: 1px; }
+    .btn:disabled { opacity: 0.45; cursor: default; }
+    .bar { height: 10px; background: #efe6d6; border-radius: 99px; overflow: hidden; margin: 12px 0; }
+    .bar > span { display: block; height: 100%; background: var(--green); }
+    .dayanak { background: var(--amber-s); border-radius: 16px; padding: 12px 14px; line-height: 1.5; margin: 0 0 12px; }
+    .prompt { padding: 22px 20px; font-size: 1.16rem; line-height: 1.5; margin-bottom: 12px; }
+    .choices { display: grid; gap: 10px; }
+    .choice { text-align: left; padding: 16px; border-bottom: 4px solid #efe4d2; min-height: 58px; }
+    .choice.good { background: var(--green-s); border-color: var(--green); }
+    .choice.bad { background: var(--red-s); border-color: var(--red); }
+    .answer {
+      width: 100%; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px;
+      background: white; font-size: 1.05rem;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 12px; }
+    .explain { margin-top: 14px; padding: 16px 18px; border-radius: 18px; line-height: 1.5; }
+    .explain.good { background: var(--green-s); }
+    .explain.bad { background: var(--red-s); }
+    .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .pill { background: #efe6d6; border-radius: 99px; padding: 4px 10px; font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+    .pill.hot { background: var(--amber-s); color: var(--amber); }
+    .top { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 8px; }
+    .katex { font-size: 1.05em; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    const r = String.raw;
+    const o = (q, a, why) => ({ k: "o", q, a: [].concat(a), why, ph: "" });
+    const m = (q, choices, correct, why) => ({ k: "m", q, choices, correct, why });
+
+    const steps = [
+      {
+        id: "tut",
+        title: "Ötekini tut",
+        blurb: "Kısmi türev. W10'un her sorusu buna basar.",
+        dayanak: "Kısmi türevde öteki değişken sabittir. İfade o değişkeni içermiyorsa türevi 0'dır.",
+        questions: [
+          o(r`\(f=x+y\). \(f_x\)?`, "1", r`\(y\) sabit. \(x\)'in türevi 1.`, "1"),
+          o(r`\(f=x+y\). \(f_y\)?`, "1", r`\(x\) sabit. \(y\)'nin türevi 1.`, "1"),
+          o(r`\(f=x^2\). \(f_y\)?`, "0", r`\(y\) hiç yok. Sabit bir şeyin türevi 0.`, "0"),
+          o(r`\(f=y^3\). \(f_x\)?`, "0", r`\(x\) hiç yok.`, "0"),
+          o(r`\(f=3y\). \(f_y\)?`, "3", r`Sabit katsayı yerinde kalır.`, "3"),
+          o(r`\(f=x^2+3y\). \(f_x\)?`, "2x", r`\(3y\) sabit sayılır.`, "2x"),
+          o(r`\(f=x^2+3y\). \(f_y\)?`, "3", r`\(x^2\) sabit sayılır.`, "3"),
+          o(r`\(f=xy\). \(f_x\)?`, "y", r`\(y\) sabit bir çarpan.`, "y"),
+          o(r`\(f=xy\). \(f_y\)?`, "x", r`\(x\) sabit bir çarpan.`, "x"),
+          o(r`\(f=x^2 y\). \(f_x\)?`, "2xy", r`\(y\) dışarıda kalır, \(x^2\) türev \(2x\).`, "2xy"),
+          o(r`\(f=x^2 y\). \(f_y\)?`, ["x^2", "x2"], r`\(x^2\) sabit çarpan, \(y\)'nin türevi 1.`, "x^2"),
+          o(r`\(f=x^2 y\), nokta \((-1,-1)\). \(f_x\) kaç?`, "2", r`\(f_x=2xy=2(-1)(-1)=2\).`, "2"),
+          o(r`Aynı nokta. \(f_y\) kaç?`, "1", r`\(f_y=x^2=(-1)^2=1\).`, "1"),
+          o(r`\(f=z-x^2+y^2\). \(f_x\)?`, "-2x", r`\(-x^2\)'nin türevi \(-2x\). \(z\) ve \(y\) sabit.`, "-2x"),
+          o(r`\(f=z-x^2+y^2\). \(f_y\)?`, "2y", r`\(y^2\)'nin türevi \(2y\).`, "2y"),
+          o(r`\(f=z-x^2+y^2\). \(f_z\)?`, "1", r`\(z\)'nin türevi 1. \(x\) ve \(y\) sabit.`, "1"),
+          o(r`Aynı \(f\), nokta \((1,2,3)\). Gradyan?`, ["-2,4,1"], r`\(\langle f_x,f_y,f_z\rangle=\langle -2(1),\,2(2),\,1\rangle=\langle -2,4,1\rangle\).`, "-2, 4, 1"),
+          m(r`Kısmi türev alırken öteki değişken ne olur?`, ["Sabit sayı gibi tutulur", "O da türeve girer", "Sıfır yazılır", "Birbirine eklenir"], 0, r`Adı üstünde: ötekine dokunmuyorsun.`),
+          o(r`\(f=x^3+y^3-3xy\). \(f_x\)?`, ["3x^2-3y", "3x2-3y"], r`\(x^3\) türev \(3x^2\). \(-3xy\) içinde \(y\) sabit, türev \(-3y\).`, "3x^2-3y"),
+          o(r`Aynı \(f\). \(f_y\)?`, ["3y^2-3x", "3y2-3x"], r`\(y^3\) türev \(3y^2\). \(-3xy\) içinde \(x\) sabit, türev \(-3x\).`, "3y^2-3x"),
+        ],
+      },
+      {
+        id: "ic",
+        title: "İç fonksiyonlar",
+        blurb: "Soru 1'in üç girişi: nereye ne bağlı.",
+        dayanak: r`Soru 1, \(f\)'yi \((y^2,\, xy,\, -x^2)\) noktasında istiyor. Önce bu üç girişin \(x\) ve \(y\) türevleri.`,
+        questions: [
+          o(r`Birinci giriş \(u\) ne?`, ["y^2", "y2"], r`İlk koordinat \(y^2\).`, "y^2"),
+          o(r`İkinci giriş \(v\) ne?`, "xy", r`İkinci koordinat \(xy\).`, "xy"),
+          o(r`Üçüncü giriş \(w\) ne?`, ["-x^2", "-x2"], r`Üçüncü koordinat \(-x^2\).`, "-x^2"),
+          o(r`\(u=y^2\). \(u_x\)?`, "0", r`\(y\) sabit. \(y^2\) içinde \(x\) yok.`, "0"),
+          o(r`\(u_y\)?`, "2y", r`\(y^2\)'nin türevi \(2y\).`, "2y"),
+          o(r`\(v=xy\). \(v_x\)?`, "y", r`\(y\) sabit çarpan.`, "y"),
+          o(r`\(v_y\)?`, "x", r`\(x\) sabit çarpan.`, "x"),
+          o(r`\(w=-x^2\). \(w_x\)?`, "-2x", r`\(-x^2\)'nin türevi \(-2x\).`, "-2x"),
+          o(r`\(w_y\)?`, "0", r`\(w\) içinde \(y\) yok.`, "0"),
+          m(r`\(u_x=0\) olmasının sebebi ne?`, ["\(y\) sabit, \(y^2\) içinde \(x\) yok", "\(y^2\) her zaman 0", "Zincir kuralı yasak", "\(x\) birim"], 0, r`Kısmi türev: ötekini tut.`),
+          o(r`\(xy\)'nin \(x\)'e göre türevi?`, "y", r`Aynı \(v_x\).`, "y"),
+          o(r`\(-x^2\)'nin \(y\)'ye göre türevi?`, "0", r`Aynı \(w_y\).`, "0"),
+          o(r`\(y^2\)'nin \(y\)'ye göre türevi?`, "2y", r`Aynı \(u_y\).`, "2y"),
+          m(r`Üç girişli zincir. \(f_x\) hangi toplam?`, ["\(f_1 u_x+f_2 v_x+f_3 w_x\)", "\(f_1+f_2+f_3\)", "\(f_1 u_y+f_2 v_y\)", "\(u_x v_x w_x\)"], 0, r`Her slotun türevi, o slotun hızıyla çarpılır.`),
+          o(r`\(u_x=0\). \(f_1\) terimi \(f_x\)'e girer mi? evet / hayır`, ["hayır", "hayir", "h"], r`Sıfırla çarpılan terim düşer.`, "hayır"),
+          o(r`\(f_x\)'i \(f_2\) ve \(f_3\) ile yaz.`, ["yf2-2xf3", "y*f2-2x*f3"], r`\(v_x=y\), \(w_x=-2x\). \(f_x=y f_2-2x f_3\).`, "y f2 - 2x f3"),
+          o(r`\(v_x\) tek başına kaç?`, "y", r`\(xy\) içinde \(y\) sabit.`, "y"),
+          o(r`\(w_x\) tek başına kaç?`, "-2x", r`\(-x^2\)'nin \(x\) türevi.`, "-2x"),
+          m(r`\(\partial^2/\partial y\partial x\) hangi sırayı söyler?`, ["Önce \(x\)'e göre, sonra o sonucun \(y\)'ye göre", "Önce \(y\), sonra \(x\)", "İkisi birden", "Sıra fark etmez, işaret değişir"], 0, r`Sağdaki \(\partial x\) önce işlenir.`),
+          o(r`\(f_x=y f_2-2x f_3\). Buradaki \(y\) ve \(-2x\) neyin türevi?`, ["v ve w", "vx vw", "ic"], r`Katsayılar \(v_x\) ve \(w_x\). \(f_2,f_3\) ise \(f\)'nin kendi kısmi türevleri.`, "v ve w"),
+        ],
+      },
+      {
+        id: "zincir",
+        title: "İkinci türev",
+        blurb: "Soru 1'in kendisi. Parça parça.",
+        dayanak: r`Elinde \(f_x=y f_2-2x f_3\) var. Şimdi buna \(\partial/\partial y\) uygula. \(f_2\) ve \(f_3\), \((u,v,w)\)'ya bağlı.`,
+        questions: [
+          o(r`Çarpım: \(\partial_y(y f_2)\) neye ayrılır?`, ["f2+y(f2)y", "f2+y f2y"], r`\(y\)'nin türevi 1, çarpı \(f_2\). Bir de \(y\) çarpı \(f_2\)'nin \(y\) türevi.`, "f2 + y (f2)_y"),
+          o(r`\((f_2)_y\) içinde \(u_y\)'nin getirdiği terim?`, ["2y f21", "2yf12", "2y f12"], r`\(u_y=2y\). Slot sırası \(f_{21}\) ya da \(f_{12}\), sürekliyse aynı.`, "2y f21"),
+          o(r`\((f_2)_y\) içinde \(v_y\)'nin getirdiği terim?`, ["x f22", "xf22"], r`\(v_y=x\).`, "x f22"),
+          o(r`\((f_2)_y\) içinde \(w\) türevi var mı? evet / hayır`, ["hayır", "hayir"], r`\(w_y=0\). O terim düşer.`, "hayır"),
+          o(r`\((f_2)_y\) toplamı?`, ["2y f21+x f22", "2yf12+x f22"], r`İki terim kaldı.`, "2y f21 + x f22"),
+          o(r`Bunu bir de \(y\) ile çarp. \(y(f_2)_y\)?`, ["2y^2 f21+xy f22", "2y2f12+xyf22"], r`\(y\cdot 2y=2y^2\), \(y\cdot x=xy\).`, "2y^2 f21 + xy f22"),
+          o(r`\(-2x\), \(y\)'ye göre türevde sabit mi? evet / hayır`, ["evet", "e"], r`\(x\) sabit tutuluyor. Katsayı dışarıda kalır.`, "evet"),
+          o(r`\((f_3)_y\)?`, ["2y f31+x f32", "2yf13+x f23"], r`Aynı hızlar: \(u_y=2y\), \(v_y=x\), \(w_y=0\).`, "2y f31 + x f32"),
+          o(r`\(-2x(f_3)_y\) dağıtılınca?`, ["-4xy f31-2x^2 f32", "-4xyf13-2x2f23"], r`\(-2x\cdot 2y=-4xy\), \(-2x\cdot x=-2x^2\).`, "-4xy f31 - 2x^2 f32"),
+          o(r`\(f_2\) tek başına duran terim nereden geldi?`, ["y katsayısının turevi", "y nin turevi", "carpim"], r`\(\partial_y(y\cdot f_2)\) açılırken \(1\cdot f_2\) kalır. Onu unutma.`, "y'nin türevi"),
+          m(r`Sürekli ikinci türevde \(f_{21}\) neye eşittir?`, ["\(f_{12}\)", "\(-f_{12}\)", "\(f_2 f_1\)", "0"], 0, r`Karışık türevlerin sırası değişebilir. Clairaut.`),
+          o(r`\(f_{31}\) yerine hangi yazım?`, ["f13", "f_13"], r`Aynı türev, slot sırası değişti.`, "f13"),
+          o(r`\(f_{32}\) yerine?`, ["f23", "f_23"], r`Üçüncü ve ikinci slot.`, "f23"),
+          o(r`\(f_{22}\)'nin katsayısı?`, "xy", r`\(y\cdot x f_{22}\).`, "xy"),
+          o(r`\(f_{13}\)'ün katsayısı?`, "-4xy", r`\(-2x\cdot 2y\).`, "-4xy"),
+          o(r`\(f_{23}\)'ün katsayısı?`, ["-2x^2", "-2x2"], r`\(-2x\cdot x\).`, "-2x^2"),
+          o(r`Denetle: \(f\) yalnız ikinci slota baksın, \(f=v\). Karışık türev kaç çıkar?`, "1", r`Bileşim \(xy\). \(\partial_x=y\), onun \(y\) türevi 1. Formülde yalnız \(f_2=1\) kalır.`, "1"),
+          o(r`Türevler hangi noktada hesaplanır?`, ["y^2,xy,-x^2", "y2,xy,-x2"], r`\(f\)'nin girdileri bunlar. Sonucun yanına yaz.`, "y^2, xy, -x^2"),
+          m(r`Soru 1'in sonucu hangisi? Hepsi \((y^2,xy,-x^2)\)'de.`, [
+            r`\(f_2+2y^2 f_{12}+xy f_{22}-4xy f_{13}-2x^2 f_{23}\)`,
+            r`\(f_2+2y f_{12}+xy f_{22}+4xy f_{13}+2x^2 f_{23}\)`,
+            r`\(2y^2 f_{12}+xy f_{22}-4xy f_{13}-2x^2 f_{23}\)`,
+            r`\(f_1+2y^2 f_{12}+xy f_{22}-4xy f_{13}\)`
+          ], 0, r`Yalnız \(f_2\) başta durur. Son iki terimin işareti eksi. \(f_1\) hiç yok, çünkü \(u_x=0\).`),
+          o(r`Son iki terimin işareti artı mı eksi mi?`, ["eksi", "-"], r`Kaynak \(-2x\). Dağıtınca eksi kalır.`, "eksi"),
+        ],
+      },
+      {
+        id: "birim",
+        title: "Önce birim yap",
+        blurb: "Soru 2, 3, 4 ve 5 bunu sorar.",
+        dayanak: "Yönlü türev formülündeki vektör boyu 1 olmalı. Değilse önce boyuna böl.",
+        questions: [
+          o(r`\(\lvert\langle 3,4\rangle\rvert\)?`, "5", r`\(9+16=25\), kök 5.`, "5"),
+          o(r`\(\lvert\mathbf i-\mathbf j\rvert=\lvert\langle 1,-1\rangle\rvert\)?`, ["sqrt2", "√2"], r`\(1+1=2\).`, "sqrt(2)"),
+          o(r`\(\lvert\mathbf i+\mathbf j\rvert\)?`, ["sqrt2", "√2"], r`Yine \(1+1=2\).`, "sqrt(2)"),
+          o(r`\(\lvert 3\mathbf i-4\mathbf j\rvert\)?`, "5", r`\(9+16=25\).`, "5"),
+          o(r`\(\langle 3,4\rangle\) yönündeki birim vektör?`, "3/5,4/5", r`Boy 5'e böl.`, "3/5, 4/5"),
+          o(r`\(\mathbf i-\mathbf j\) yönündeki birim?`, ["1/sqrt2,-1/sqrt2"], r`Boy \(\sqrt 2\).`, "1/sqrt(2), -1/sqrt(2)"),
+          o(r`\(\mathbf i+\mathbf j\) yönündeki birim?`, ["1/sqrt2,1/sqrt2"], r`İki bileşen de aynı işaret.`, "1/sqrt(2), 1/sqrt(2)"),
+          o(r`\(3\mathbf i-4\mathbf j\) yönündeki birim?`, "3/5,-4/5", r`Boy 5.`, "3/5, -4/5"),
+          o(r`\(\mathbf i=\langle 1,0\rangle\) birim mi? evet / hayır`, ["evet", "e"], r`Boyu 1.`, "evet"),
+          o(r`\(\mathbf i-\mathbf j\) birim mi? evet / hayır`, ["hayır", "hayir"], r`Boyu \(\sqrt 2\), 1 değil.`, "hayır"),
+          o(r`\(\langle 1/\sqrt 2,\,1/\sqrt 2\rangle\) boyunun karesi kaç?`, "1", r`\(1/2+1/2=1\). Kökü 1, birim.`, "1"),
+          m(r`\(D_v f\) yazılmış, \(v\) birim değil. İlk iş?`, ["\(v\)'yi boyuna böl", "\(v\)'yi gradyanla topla", "Bileşenleri çarp", "Hiçbir şey, formül bakar"], 0, r`Formül birim vektör ister.`),
+          o(r`\(\mathbf i-\mathbf j\)'yi bölmeden çarparsan hız kaç kat şişer?`, ["sqrt2", "√2"], r`Tam boy \(\sqrt 2\) kat büyük çıkar.`, "sqrt(2)"),
+          o(r`\(\lvert\langle -2,4,1\rangle\rvert\)?`, ["sqrt21", "√21"], r`\(4+16+1=21\).`, "sqrt(21)"),
+          o(r`\(\langle -2,4,1\rangle\) birim mi? evet / hayır`, ["hayır", "hayir"], r`Boy \(\sqrt 21\).`, "hayır"),
+          o(r`Onun birim yönü?`, ["-2/sqrt21,4/sqrt21,1/sqrt21"], r`Her bileşeni \(\sqrt 21\)'e böl.`, "-2/sqrt(21), 4/sqrt(21), 1/sqrt(21)"),
+          o(r`\(\lvert\langle 2,-2,4\rangle\rvert\)?`, ["sqrt24", "2sqrt6", "2√6"], r`\(4+4+16=24=4\cdot 6\), yani \(2\sqrt 6\).`, "sqrt(24)"),
+          o(r`Sıfır vektörü bir yön mü? evet / hayır`, ["hayır", "hayir"], r`Boy 0. Bölemezsin.`, "hayır"),
+          o(r`\(v/\lvert v\rvert\) ne üretir?`, ["birim vektor", "birim yon", "birim"], r`Aynı yön, boy 1.`, "birim vektör"),
+          o(r`\((3\mathbf i-4\mathbf j)/5\) bileşenleri?`, "3/5,-4/5", r`Soru 4'ün ikinci yönü bu.`, "3/5, -4/5"),
+        ],
+      },
+      {
+        id: "nokta",
+        title: "Hız, nokta çarpımdır",
+        blurb: "Türevlenebilirse kısayol yasal.",
+        dayanak: r`\(f\) o noktada türevlenebilirse \(D_u f=\nabla f\cdot u\). \(u\) birim. Hız en çok \(\lvert\nabla f\rvert\), tam gradyan yönünde.`,
+        questions: [
+          o(r`\(\nabla f=\langle 2,1\rangle\), \(u=\langle 1,0\rangle\). Hız?`, "2", r`\(2\cdot 1+1\cdot 0=2\).`, "2"),
+          o(r`Aynı gradyan, \(u=\langle 0,1\rangle\). Hız?`, "1", r`\(2\cdot 0+1\cdot 1=1\).`, "1"),
+          o(r`\(\langle 1,1\rangle\cdot\langle 1/\sqrt 2,\,1/\sqrt 2\rangle\)?`, ["sqrt2", "√2"], r`\(1/\sqrt 2+1/\sqrt 2=\sqrt 2\).`, "sqrt(2)"),
+          o(r`\(u\) ile gradyan arasındaki açı 0 ise hız?`, ["|grad|", "grad boyu", "|∇f|"], r`\(\cos 0=1\). Hız, boyun kendisi.`, "|grad|"),
+          o(r`Açı 180° ise hız?`, ["-|grad|", "-|∇f|"], r`\(\cos 180=-1\). En hızlı azalış.`, "-|grad|"),
+          o(r`Açı 90° ise hız?`, "0", r`\(\cos 90=0\). Yön, düzey eğrisine teğet.`, "0"),
+          m(r`\(\nabla f\cdot u\) kısayolu ne zaman doğrudur?`, ["\(f\) o noktada türevlenebilirse", "Kısmi türevler varsa", "Fonksiyon sürekliyse", "Her zaman"], 0, r`Kısmi türev yetmez. Soru 3 tam bu tuzağı kurar.`),
+          o(r`\(f=x+y\), \(u=\mathbf i\). Hız?`, "1", r`Gradyan \(\langle 1,1\rangle\), \(\mathbf i\) ile çarpım 1.`, "1"),
+          o(r`\(f=x^2+y^2\) nokta \((1,0)\), yön \(\mathbf j\). Hız?`, "0", r`Gradyan \(\langle 2,0\rangle\). \(\mathbf j\)'ye dik.`, "0"),
+          o(r`Gradyan sıfırsa her yöndeki hız?`, "0", r`Sıfırla çarpılan her şey 0. Kritik nokta budur.`, "0"),
+          o(r`\(f=z\), yön \(\mathbf k=\langle 0,0,1\rangle\). Hız?`, "1", r`Gradyan \(\langle 0,0,1\rangle\).`, "1"),
+          o(r`\(\lvert\langle 3,4\rangle\rvert=5\). En hızlı artışın hızı?`, "5", r`Hız, boyu aşamaz. Açı 0 olunca boya eşit.`, "5"),
+          o(r`En hızlı artış hangi yönde?`, ["gradyan", "grad", "∇f"], r`Gradyanın kendi yönü.`, "gradyan"),
+          o(r`En hızlı azalış hangi yönde?`, ["-gradyan", "-grad", "-∇f"], r`Tam tersi.`, "-gradyan"),
+          o(r`Kısayol formülünü yaz.`, ["grad·u", "∇f·u", "grad.u"], r`\(D_u f=\nabla f\cdot u\).`, "grad · u"),
+          o(r`\(u\) yerine boyu 2 olan bir vektör koyarsan formül yasal mı? evet / hayır`, ["hayır", "hayir"], r`Önce böl. Yoksa hız iki kat yazılır.`, "hayır"),
+          o(r`\(f=x\), birim yön \(\langle 1/\sqrt 2,\,1/\sqrt 2\rangle\). Hız?`, ["1/sqrt2"], r`Gradyan \(\langle 1,0\rangle\). Çarpım \(1/\sqrt 2\).`, "1/sqrt(2)"),
+          o(r`\(\langle 1/9,-1/9\rangle\cdot\langle 1/\sqrt 2,\,-1/\sqrt 2\rangle\)?`, ["sqrt2/9", "2/(9sqrt2)"], r`\(1/(9\sqrt 2)+1/(9\sqrt 2)=2/(9\sqrt 2)=\sqrt 2/9\). Soru 2'nin sayısı bu.`, "sqrt(2)/9"),
+          m(r`\(D_u f=\lvert\nabla f\rvert\cos\theta\). \(\cos\theta\) nasıl bulunur?`, ["Hızı, gradyanın boyuna böl", "Hızı gradyanla topla", "İki açıyı çıkar", "Hep 1'dir"], 0, r`\(\cos\theta=D_u f/\lvert\nabla f\rvert\). 1'i aşarsa o hız imkânsız.`),
+          o(r`Hız 0 ise \(u\) ile gradyan nasıl durur?`, ["dik", "90", "diktir"], r`Nokta çarpım 0. Düzey eğrisinin teğeti.`, "dik"),
+        ],
+      },
+      {
+        id: "soru2",
+        title: "Soru 2",
+        blurb: "Bölüm türevi, sonra birim, sonra nokta.",
+        dayanak: r`\(f(x,y)=x/(x^2+y^2+1)\), \(v=\mathbf i-\mathbf j\), \(P_0=(1,2)\). Payda hiç sıfır olmaz, fonksiyon türevlenebilir, kısayol serbest.`,
+        questions: [
+          o(r`Payda \(x^2+y^2+1\). Bunun \(x\) türevi?`, "2x", r`\(y\) sabit.`, "2x"),
+          o(r`\(f_x\) sadeleşmiş hali?`, ["(y^2-x^2+1)/(x^2+y^2+1)^2"], r`Bölüm: \((1\cdot\text{payda}-x\cdot 2x)/\text{payda}^2\). Pay \(y^2-x^2+1\).`, "(y^2-x^2+1)/(x^2+y^2+1)^2"),
+          o(r`\(f_y\)?`, ["-2xy/(x^2+y^2+1)^2"], r`Payda \(y\)'ye göre \(2y\). Pay \(x\)'te \(y\) yok. Eksi kalır.`, "-2xy/(x^2+y^2+1)^2"),
+          o(r`\((1,2)\)'de payda kaç?`, "6", r`\(1+4+1=6\).`, "6"),
+          o(r`Paydanın karesi?`, "36", r`\(6^2=36\).`, "36"),
+          o(r`\(f_x(1,2)\)?`, "1/9", r`Pay \(4-1+1=4\). \(4/36=1/9\).`, "1/9"),
+          o(r`\(f_y(1,2)\)?`, "-1/9", r`\(-2(1)(2)/36=-4/36=-1/9\).`, "-1/9"),
+          o(r`\(\nabla f(1,2)\)?`, ["1/9,-1/9"], r`İki kısmi yan yana.`, "1/9, -1/9"),
+          o(r`\(v=\mathbf i-\mathbf j\) boyu?`, ["sqrt2"], r`Henüz birim değil.`, "sqrt(2)"),
+          o(r`Birim \(u\)?`, ["1/sqrt2,-1/sqrt2"], r`İkinci bileşen eksi kalır.`, "1/sqrt(2), -1/sqrt(2)"),
+          o(r`Nokta çarpım, sadeleşmeden?`, ["2/(9sqrt2)"], r`İki terim de \(1/(9\sqrt 2)\). Toplam iki katı.`, "2/(9sqrt(2))"),
+          o(r`Sade hali?`, ["sqrt2/9"], r`Pay ve paydayı \(\sqrt 2\) ile çarp: \(2\sqrt 2/18=\sqrt 2/9\).`, "sqrt(2)/9"),
+          o(r`Birim yapmadan \(\langle 1,-1\rangle\) ile çarparsan kaç çıkar?`, "2/9", r`\((1/9)(1)+(-1/9)(-1)=2/9\). Bu, doğru hızın \(\sqrt 2\) katı.`, "2/9"),
+          o(r`Payda \(x^2+y^2+1\) hiç sıfır olur mu? evet / hayır`, ["hayır", "hayir"], r`En az 1. Fonksiyon her yerde türevlenebilir.`, "hayır"),
+          o(r`\(f(1,2)\)'nin kendi değeri?`, "1/6", r`Hız değil, fonksiyon değeri. \(1/6\).`, "1/6"),
+          o(r`\(f_x(0,0)\)?`, "1", r`Pay \(0-0+1=1\), payda 1. Denetim.`, "1"),
+          o(r`\(f_y(0,0)\)?`, "0", r`\(-2(0)(0)/1=0\).`, "0"),
+          m(r`Hız neden pozitif çıktı?`, ["Birim vektör ile gradyan aynı tarafa bakıyor", "Fonksiyon her yerde artar", "Payda 1'den büyük", "Nokta birinci bölgede"], 0, r`İkisinde de birinci bileşen artı, ikinci eksi. Açı dar.`),
+          o(r`Üç işin sırasını yaz.`, ["gradyan birim nokta", "grad, birim, nokta"], r`Önce \(\nabla f\), sonra \(v/\lvert v\rvert\), sonra çarp.`, "gradyan, birim, nokta"),
+          o(r`\(D_v f(1,2)\) kaç?`, ["sqrt2/9"], r`Soru 2'nin cevabı \(\sqrt 2/9\).`, "sqrt(2)/9"),
+        ],
+      },
+      {
+        id: "tanim",
+        title: "Tanımdan yürü",
+        blurb: "Soru 3a. Parçalı fonksiyon, orijin.",
+        dayanak: r`\(f=x^3/(x^2+y^2)\) orijin dışında, \(f(0,0)=0\). Yapıştırma noktasında \(D_u f(0,0)=\lim_{h\to 0}f(hu)/h\).`,
+        questions: [
+          o(r`Tanımdaki bölüm?`, ["f(a+hu)-f(a) / h", "[f(a+hu)-f(a)]/h"], r`Limit \(h\to 0\). Fark bölümü.`, "[f(a+hu)-f(a)]/h"),
+          o(r`\(a=(0,0)\) ve \(f(0,0)=0\). Bölüm neye iner?`, ["f(hu)/h"], r`Çıkarılan 0.`, "f(hu)/h"),
+          o(r`\(x\) ekseninde \(f(h,0)\)?`, "h", r`\(h^3/h^2=h\).`, "h"),
+          o(r`\(f_x(0,0)\)?`, "1", r`\(f(h,0)/h=h/h=1\).`, "1"),
+          o(r`\(f_y(0,0)\)?`, "0", r`\(f(0,h)=0\), bölüm 0.`, "0"),
+          o(r`\(\nabla f(0,0)\)?`, ["1,0"], r`İki kısmi.`, "1, 0"),
+          o(r`\(u\) birim, \(f(hu)\) sadeleşince?`, ["h u1^3", "h u1^3"], r`Pay \((hu_1)^3\). Payda \(h^2(u_1^2+u_2^2)=h^2\). Sonuç \(h u_1^3\).`, "h u1^3"),
+          o(r`\(f(hu)/h\)?`, ["u1^3"], r`\(h\) gider.`, "u1^3"),
+          o(r`\(D_u f(0,0)\)?`, ["u1^3"], r`Limit, \(u_1^3\). \(u_2\) yok.`, "u1^3"),
+          o(r`\(u=\mathbf i\) iken hız?`, "1", r`\(u_1=1\), \(1^3=1\).`, "1"),
+          o(r`\(u=\mathbf j\) iken hız?`, "0", r`\(u_1=0\).`, "0"),
+          o(r`\(u=\langle 1/\sqrt 2,\,1/\sqrt 2\rangle\) iken hız?`, ["1/(2sqrt2)"], r`\((1/\sqrt 2)^3=1/(2\sqrt 2)\).`, "1/(2sqrt(2))"),
+          o(r`\(u=\langle -1,0\rangle\) iken hız?`, "-1", r`\((-1)^3=-1\).`, "-1"),
+          o(r`\(\lvert f\rvert\le\lvert x\rvert\). Orijinde sürekli mi? evet / hayır`, ["evet", "e"], r`Sıkışır, limite 0 gelir. Süreklilik var. Bu, türevlenebilirlik demek değil.`, "evet"),
+          m(r`Orijinde kısmi türevler var mı?`, ["Var", "Yok", "Yalnız \(f_x\) var", "Yalnız sürekliyse var"], 0, r`Tanımdan \(f_x=1\), \(f_y=0\). Varlık, kısayolu meşru yapmaz.`),
+          o(r`Hız \(u_2\)'ye bağlı mı? evet / hayır`, ["hayır", "hayir"], r`Formülde yalnız \(u_1^3\).`, "hayır"),
+          o(r`\(x\) ekseninde, orijin dışında \(f(x,0)\)?`, "x", r`\(x^3/x^2=x\).`, "x"),
+          o(r`Genel cevap, birim \(u=u_1\mathbf i+u_2\mathbf j\) için?`, ["u1^3"], r`Soru 3a bu.`, "u1^3"),
+          o(r`\(u_1=1/\sqrt 2\) ise \(u_1^2\) kaç?`, "1/2", r`Küpü bundan gelir: bir yarım daha \(\sqrt 2\)'ye böler.`, "1/2"),
+          m(r`Bu soruda hızı kim verir?`, ["Limit tanımı", "\(\nabla f\cdot u\)", "\(f_x+f_y\)", "Fonksiyonun değeri"], 0, r`Parçalıda, yapıştırma noktasında tanım. Kısayol sonraki adımda bozulacak.`),
+        ],
+      },
+      {
+        id: "tuzak",
+        title: "Kısayol yalan söyler",
+        blurb: "Soru 3b ve 3c.",
+        dayanak: r`Kısmi türevlerin olması yetmez. \(D_u f=\nabla f\cdot u\) ancak türevlenebilirse doğrudur. Burada değil.`,
+        questions: [
+          o(r`\(v=\mathbf i+\mathbf j\) boyu?`, ["sqrt2"], r`Soru 3b bunu bölmeni ister.`, "sqrt(2)"),
+          o(r`\(v/\lvert v\rvert\)?`, ["1/sqrt2,1/sqrt2"], r`İki bileşen eşit.`, "1/sqrt(2), 1/sqrt(2)"),
+          o(r`\(\nabla f(0,0)\cdot v/\lvert v\rvert\)?`, ["1/sqrt2"], r`\(\langle 1,0\rangle\cdot\langle 1/\sqrt 2,\,1/\sqrt 2\rangle=1/\sqrt 2\).`, "1/sqrt(2)"),
+          o(r`Tanımdan \(D_v f(0,0)\)?`, ["1/(2sqrt2)"], r`\(u_1=1/\sqrt 2\), küp \(1/(2\sqrt 2)\).`, "1/(2sqrt(2))"),
+          o(r`İkisi eşit mi? evet / hayır`, ["hayır", "hayir"], r`Soru 3c'nin gözlemi bu.`, "hayır"),
+          o(r`\(1/\sqrt 2\) ile \(1/(2\sqrt 2)\) aynı mı? evet / hayır`, ["hayır", "hayir"], r`Birincisi ikincinin iki katı: \(1/\sqrt 2=2/(2\sqrt 2)\).`, "hayır"),
+          o(r`Eşitsizliğin sebebi, tek kelimeyle?`, ["turevlenebilir degil", "turevlenemez", "not differentiable"], r`Lineer yaklaşım yok. Kısayolun şartı kırık.`, "türevlenebilir değil"),
+          m(r`Hangisi doğru?`, ["Kısmi türevler vardır ama fonksiyon orijinde türevlenebilir değildir", "Sürekli değil", "Kısmi türevler yoktur", "Her yönde limit yoktur"], 0, r`Süreklilik var, kısmi var, türevlenebilirlik yok.`),
+          o(r`Asıl yönlü türev hangisi: limit mi, nokta çarpım mı?`, ["limit", "tanim"], r`Tanım her zaman limit. Nokta çarpım kısayol.`, "limit"),
+          o(r`\(u=\mathbf i\) iken ikisi de kaç?`, "1", r`Bu yönde tesadüfen eşit. Tuzak burada değil.`, "1"),
+          o(r`\(u=\mathbf j\) iken ikisi de kaç?`, "0", r`Yine eşit. Bozulma köşegende.`, "0"),
+          o(r`Eşitlik hangi yönde bozulur?`, ["kosegen", "i+j", "capraz"], r`\(u_1=u_2=1/\sqrt 2\). Küp ile kendisi ayrı sayılar.`, "köşegen"),
+          m(r`Parçalı fonksiyonun yapıştırma noktasında ilk araç?`, ["Yönlü türevin limiti", "Hemen \(\nabla f\cdot u\)", "Hessian", "Teğet düzlem"], 0, r`Kısayolu ancak türevlenebildiğini görünce kullan.`),
+          o(r`Sürekli olması türevlenebilir yapar mı? evet / hayır`, ["hayır", "hayir"], r`Tek değişkende de \(\lvert x\rvert\) sürekli, 0'da türevsiz.`, "hayır"),
+          o(r`Nokta çarpımın verdiği sayı?`, ["1/sqrt2"], r`Soru 3b.`, "1/sqrt(2)"),
+          o(r`Limitle gelen sayı?`, ["1/(2sqrt2)"], r`Soru 3a'nın bu vektöre uygulanışı.`, "1/(2sqrt(2))"),
+          m(r`Soru 3c'nin açıklaması?`, ["Fonksiyon \((0,0)\)'da türevlenebilir değil", "\(v\) sıfır", "Gradyan yanlış hesaplandı", "Limit yok"], 0, r`İki hesap da kendi içinde doğru. Birbirine eşit olmak zorunda değiller.`),
+          o(r`\(\nabla f(0,0)\) neydi?`, ["1,0"], r`Kısayolun girdisi. Kendisi yanlış değil, kullanımı yersiz.`, "1, 0"),
+          o(r`\(u_1^3\) ile \(u_1\) aynı fonksiyon mu? evet / hayır`, ["hayır", "hayir"], r`Türevlenebilir olsaydı hız \(u_1\) olurdu. Küp çıktı.`, "hayır"),
+          o(r`Bu örnekte kısayolu kullanır mısın? evet / hayır`, ["hayır", "hayir"], r`Orijinde hayır. Dışarıda, payda sıfır değilken evet.`, "hayır"),
+        ],
+      },
+      {
+        id: "geri",
+        title: "Gradyanı geri al",
+        blurb: "Soru 4. İki hız, bir vektör.",
+        dayanak: r`\(f\) türevlenebilir denmiş: kısayol serbest. \(D_{\mathbf i+\mathbf j}f=3\sqrt 2\), \(D_{3\mathbf i-4\mathbf j}f=5\). Önce birim yap, sonra sistemi çöz.`,
+        questions: [
+          o(r`\(\mathbf i+\mathbf j\) boyu?`, ["sqrt2"], r`İlk iş.`, "sqrt(2)"),
+          o(r`Onun birim hali?`, ["1/sqrt2,1/sqrt2"], r`Her bileşen \(\sqrt 2\).`, "1/sqrt(2), 1/sqrt(2)"),
+          o(r`\(3\mathbf i-4\mathbf j\) boyu?`, "5", r`\(9+16=25\).`, "5"),
+          o(r`Onun birim hali?`, "3/5,-4/5", r`5'e böl.`, "3/5, -4/5"),
+          o(r`\(\nabla f=\langle A,B\rangle\) olsun. Birinci denklem, bölmeden önce: \((A+B)/\sqrt 2\) neye eşit?`, ["3sqrt2", "3√2"], r`Verilen hız \(3\sqrt 2\).`, "3sqrt(2)"),
+          o(r`Buradan \(A+B\)?`, "6", r`İki yanı \(\sqrt 2\) ile çarp: \(3\sqrt 2\cdot\sqrt 2=3\cdot 2=6\).`, "6"),
+          o(r`İkinci denklem: \((3A-4B)/5\) neye eşit?`, "5", r`Verilen öteki hız.`, "5"),
+          o(r`\(3A-4B\)?`, "25", r`5 ile çarp.`, "25"),
+          o(r`\(3(A+B)\) kaç?`, "18", r`\(3\cdot 6=18\). Çıkarma için.`, "18"),
+          o(r`\(7B\) kaç çıkar?`, "-7", r`\( (3A+3B)-(3A-4B)=18-25\). Sol \(7B\).`, "-7"),
+          o(r`\(B\)?`, "-1", r`\(-7/7\).`, "-1"),
+          o(r`\(A\)?`, "7", r`\(A+B=6\), \(A-1=6\) değil: \(A+(-1)=6\), \(A=7\).`, "7"),
+          o(r`\(\nabla f(a,b)\)?`, ["7,-1"], r`Soru 4'ün cevabı.`, "7, -1"),
+          o(r`Denetim: \((7+(-1))/\sqrt 2\)?`, ["3sqrt2", "6/sqrt2"], r`\(6/\sqrt 2=3\sqrt 2\). Birinci hıza uyar.`, "3sqrt(2)"),
+          o(r`Denetim: \((3\cdot 7-4\cdot(-1))/5\)?`, "5", r`\(21+4=25\), bölü 5 eşittir 5.`, "5"),
+          m(r`Neden \(A+B=3\sqrt 2\) yazmak yanlış?`, ["\(\mathbf i+\mathbf j\) birim değil, önce bölünür", "Gradyan iki boyutlu olamaz", "Hız negatif olmalı", "Kısmi türev yok"], 0, r`Verilen sayı, birim yöndeki hız. Ham vektörün değil.`),
+          o(r`Fonksiyon türevlenebilir denmiş. Kısayol serbest mi? evet / hayır`, ["evet", "e"], r`Soru bunu hediye etmiş. Soru 3'teki mazeret yok.`, "evet"),
+          o(r`\(A+B\) kaçtı?`, "6", r`Sistemin sade hali.`, "6"),
+          o(r`\(3A-4B\) kaçtı?`, "25", r`İkinci denklem.`, "25"),
+          o(r`Gradyanı bir daha yaz.`, ["7,-1"], r`\(\langle 7,-1\rangle\).`, "7, -1"),
+        ],
+      },
+      {
+        id: "hiz",
+        title: "En dik yokuş",
+        blurb: "Soru 5a, b, c.",
+        dayanak: r`\(f=z-x^2+y^2\), nokta \((1,2,3)\). Artış gradyan boyu kadar, yönü gradyanın kendisi. Sıfır değişim ona diktir.`,
+        questions: [
+          o(r`\(f_x\)?`, "-2x", r`\(-x^2\).`, "-2x"),
+          o(r`\(f_y\)?`, "2y", r`\(y^2\).`, "2y"),
+          o(r`\(f_z\)?`, "1", r`\(z\) çıplak.`, "1"),
+          o(r`\((1,2,3)\)'te gradyan?`, ["-2,4,1"], r`\(-2(1),\,2(2),\,1\).`, "-2, 4, 1"),
+          o(r`Boyu?`, ["sqrt21"], r`\(4+16+1=21\).`, "sqrt(21)"),
+          o(r`En hızlı artışın yönü?`, ["-2,4,1"], r`Gradyanın kendisi. Birim istenirse \(\sqrt 21\)'e böl.`, "-2, 4, 1"),
+          o(r`O yöndeki hız?`, ["sqrt21"], r`Boy.`, "sqrt(21)"),
+          o(r`En hızlı azalışın yönü?`, ["2,-4,-1"], r`Eksi gradyan.`, "2, -4, -1"),
+          o(r`En negatif hız?`, ["-sqrt21"], r`Boyun eksisi.`, "-sqrt(21)"),
+          o(r`Sıfır değişim, gradyanla nasıl durur?`, ["dik"], r`Nokta çarpım 0.`, "dik"),
+          o(r`Dik bir örnek: \(\langle 1,0,2\rangle\) işe yarar mı? evet / hayır`, ["evet", "e"], r`\(-2+0+2=0\).`, "evet"),
+          o(r`\(\langle 1,0,0\rangle\) sıfır değişim mi? evet / hayır`, ["hayır", "hayir"], r`Çarpım \(-2\).`, "hayır"),
+          o(r`\(\langle -2,4,1\rangle\) birim mi? evet / hayır`, ["hayır", "hayir"], r`Boy \(\sqrt 21\).`, "hayır"),
+          o(r`Birim artış yönü?`, ["-2/sqrt21,4/sqrt21,1/sqrt21"], r`Böl.`, "-2/sqrt(21), 4/sqrt(21), 1/sqrt(21)"),
+          m(r`“Yön” ile “hız” ayrımı?`, ["Yön gradyan, hız onun boyu", "İkisi de boy", "Yön her zaman birim \(\mathbf i\)", "Hız her zaman 1"], 0, r`Soru 5a yön ister. Hız ayrıca \(\sqrt 21\).`),
+          o(r`\(f_z\) hiç sıfır olur mu? evet / hayır`, ["hayır", "hayir"], r`Her noktada 1. En büyük hız en az 1.`, "hayır"),
+          m(r`Sıfır değişimin yönleri kaç tane?`, ["Gradyana dik bir düzlem dolusu", "Tek vektör", "Yok", "Yalnız \(\mathbf k\)"], 0, r`Üç boyutta bir denklem, yön kümesi bir düzlem. Kürede bir çember.`),
+          o(r`\(\langle 0,1,-4\rangle\) dik mi? evet / hayır`, ["evet", "e"], r`\(0+4-4=0\).`, "evet"),
+          o(r`Gradyanı yaz.`, ["-2,4,1"], r`Noktadaki.`, "-2, 4, 1"),
+          o(r`Boyu bir daha.`, ["sqrt21"], r`Soru 5'in ölçeği bu.`, "sqrt(21)"),
+        ],
+      },
+      {
+        id: "bes",
+        title: "5'i aşamaz",
+        blurb: "Soru 5d ve 5e.",
+        dayanak: r`Bir yöndeki hız \(\lvert\nabla f\rvert\cos\theta\). \(\cos\) en çok 1. İstenen sayı boydan büyükse o hız yoktur.`,
+        questions: [
+          o(r`Bir yöndeki hız en fazla ne olabilir?`, ["|grad|", "gradyanin boyu"], r`\(\cos\theta\le 1\).`, "|grad|"),
+          o(r`\(\sqrt 21<5\) mi? evet / hayır`, ["evet", "e"], r`\(21<25\), kökler aynı sırada.`, "evet"),
+          o(r`\((1,2,3)\)'te hız 5 olabilir mi?`, ["hayır", "hayir", "olmaz", "yok"], r`5, \(\sqrt 21\)'den büyük.`, "hayır"),
+          o(r`Gerekli \(\cos\theta\) kaç olurdu?`, ["5/sqrt21"], r`1'den büyük. Açı yok.`, "5/sqrt(21)"),
+          o(r`Her noktada en büyük hızın formülü?`, ["sqrt(4x^2+4y^2+1)", "sqrt(4x2+4y2+1)"], r`\(\nabla f=\langle -2x,2y,1\rangle\). Kareler toplamı \(4x^2+4y^2+1\).`, "sqrt(4x^2+4y^2+1)"),
+          o(r`Bu boy 5 ise, kökün içi kaç?`, "25", r`\(5^2\).`, "25"),
+          o(r`\(4x^2+4y^2+1=25\) ise \(4(x^2+y^2)\)?`, "24", r`25'ten 1 çık.`, "24"),
+          o(r`\(x^2+y^2\)?`, "6", r`24/4.`, "6"),
+          o(r`\(z\) kısıtlı mı? evet / hayır`, ["hayır", "hayir"], r`Gradyanın boyunda \(z\) yok.`, "hayır"),
+          o(r`En büyük hızın 5 olduğu yer?`, ["x^2+y^2=6", "x2+y2=6"], r`Bir silindir. \(z\) serbest.`, "x^2+y^2=6"),
+          o(r`Böyle noktalar var mı? evet / hayır`, ["evet", "e"], r`Soru 5e: evet.`, "evet"),
+          o(r`O noktalarda hız 5 hangi yönde?`, ["gradyan", "grad"], r`\(\cos\theta=1\), tam gradyan yönü.`, "gradyan"),
+          o(r`En büyük hız 0 olabilir mi? evet / hayır`, ["hayır", "hayir"], r`\(4x^2+4y^2+1\ge 1\).`, "hayır"),
+          o(r`\((0,0,z)\)'de en büyük hız?`, "1", r`Kökün içi 1.`, "1"),
+          m(r`Boy tam 5 ise açı ne olmalı?`, ["0, yani gradyanın yönü", "90°", "180°", "45°"], 0, r`Tavan ancak \(\theta=0\)'da tutturulur.`),
+          o(r`5d'nin cevabı?`, ["olmaz", "yok", "mumkun degil", "hayır"], r`O noktada tavan \(\sqrt 21\).`, "olmaz"),
+          o(r`5e'nin kümesi?`, ["x^2+y^2=6"], r`\(z\) her şey olabilir.`, "x^2+y^2=6"),
+          o(r`Hız, boyu aşabilir mi? evet / hayır`, ["hayır", "hayir"], r`\(\lvert\cos\theta\rvert\le 1\).`, "hayır"),
+          o(r`\((1,2)\) için \(4x^2+4y^2+1\)?`, "21", r`\(4+16+1\). Kök \(\sqrt 21\).`, "21"),
+          o(r`5, \(\sqrt 21\)'den büyük mü? evet / hayır`, ["evet", "e"], r`Bu yüzden 5d boş.`, "evet"),
+        ],
+      },
+      {
+        id: "kapali",
+        title: "Çözmeden türev",
+        blurb: "Soru 7. Kapalı fonksiyon.",
+        dayanak: r`\(F=0\) ve \(F_z\neq 0\) ise \(z_x=-F_x/F_z\), \(z_y=-F_y/F_z\). Eksi, zincirden gelir: \(F_x+F_z z_x=0\).`,
+        questions: [
+          o(r`\(x^2 y+y^2 z+z^2 x=3\). \(F\) ne?`, ["x^2y+y^2z+z^2x-3", "x2y+y2z+z2x-3"], r`Denklemi \(F=0\) diye yaz. 3 sola geçer.`, "x^2 y + y^2 z + z^2 x - 3"),
+          o(r`\((1,1,1)\) denklemi sağlar mı? evet / hayır`, ["evet", "e"], r`\(1+1+1=3\).`, "evet"),
+          o(r`\(z_x\) formülü?`, ["-Fx/Fz", "-F_x/F_z"], r`Eksi şart.`, "-Fx/Fz"),
+          o(r`\(z_y\) formülü?`, ["-Fy/Fz"], r`Aynı payda.`, "-Fy/Fz"),
+          o(r`Formülün şartı?`, ["Fz≠0", "Fz sifir degil"], r`Payda. Sıfırsa \(z\)'yi bu iki değişkene bağlayamazsın.`, "Fz ≠ 0"),
+          o(r`\(F_x\)?`, ["2xy+z^2", "2xy+z2"], r`\(x^2 y\) türev \(2xy\). \(z^2 x\) türev \(z^2\).`, "2xy+z^2"),
+          o(r`\(F_y\)?`, ["x^2+2yz", "x2+2yz"], r`\(x^2 y\) türev \(x^2\). \(y^2 z\) türev \(2yz\).`, "x^2+2yz"),
+          o(r`\(F_z\)?`, ["y^2+2zx", "y2+2zx"], r`\(y^2 z\) türev \(y^2\). \(z^2 x\) türev \(2zx\).`, "y^2+2zx"),
+          o(r`\(F_x(1,1,1)\)?`, "3", r`\(2+1=3\).`, "3"),
+          o(r`\(F_y(1,1,1)\)?`, "3", r`\(1+2=3\).`, "3"),
+          o(r`\(F_z(1,1,1)\)?`, "3", r`\(1+2=3\). Şart sağlanır.`, "3"),
+          o(r`\(z\), \((1,1)\) civarında \(x,y\)'nin fonksiyonu mu? evet / hayır`, ["evet", "e"], r`\(F_z=3\neq 0\).`, "evet"),
+          o(r`\(z_x(1,1)\)?`, "-1", r`\(-3/3\).`, "-1"),
+          o(r`\(z_y(1,1)\)?`, "-1", r`Yine \(-3/3\).`, "-1"),
+          o(r`Eksi nereden gelir, kısa?`, ["Fx+Fz zx=0", "zincir"], r`\(F(x,y,z(x,y))=0\)'ı \(x\)'e göre türet.`, "Fx + Fz zx = 0"),
+          o(r`Eksiyi unutursan \(z_x\) kaç yazılır?`, "1", r`Yanlış işaret. Doğru olan \(-1\).`, "1"),
+          o(r`\(z^2 x\)'in \(x\) türevi, \(z\) sabitken?`, ["z^2", "z2"], r`\(x\)'in katsayısı \(z^2\).`, "z^2"),
+          m(r`İki kısmi birden?`, ["İkisi de \(-1\)", "İkisi de 1", "\(z_x=-1\), \(z_y=1\)", "İkisi de 0"], 0, r`Paylar eşit, payda eşit.`),
+          o(r`\(z_x\)?`, "-1", r`Soru 7.`, "-1"),
+          o(r`\(z_y\)?`, "-1", r`Soru 7.`, "-1"),
+        ],
+      },
+      {
+        id: "duzlem",
+        title: "Yakından düzlem",
+        blurb: "Soru 6. Önce üzerinde durduğun noktayı bul.",
+        dayanak: r`\(xyz+\sin(xz+yz)+1=0\). İstenen \((1.01,-0.99)\), yani taban \((1,-1)\). Orada \(z=1\). Sonra \(z\approx z_0+z_x\Delta x+z_y\Delta y\).`,
+        questions: [
+          o(r`Ondalıklar hangi basit noktaya yakın? \(x,y\) yaz.`, ["1,-1"], r`\(1.01\) birin yanı, \(-0.99\) eksi birin yanı.`, "1, -1"),
+          o(r`\(x=1\), \(y=-1\) iken denklemden \(z\)?`, "1", r`\(-z+\sin 0+1=0\), yani \(-z+1=0\).`, "1"),
+          o(r`Taban nokta?`, ["1,-1,1"], r`Yüzeyin üstünde.`, "1, -1, 1"),
+          o(r`\(\Delta x\)?`, "0.01", r`\(1.01-1\).`, "0.01"),
+          o(r`\(\Delta y\)?`, "0.01", r`\(-0.99-(-1)=0.01\). Eksiyi kaçırma.`, "0.01"),
+          o(r`Yaklaşım formülü?`, ["z0+zx dx+zy dy", "z+zxΔx+zyΔy"], r`Teğet düzlem.`, "z0 + zx Δx + zy Δy"),
+          o(r`Noktada \(F_x\)?`, "0", r`\(yz+\cos(0)\cdot z=-1+1=0\).`, "0"),
+          o(r`Noktada \(F_y\)?`, "2", r`\(xz+\cos(0)\cdot z=1+1=2\).`, "2"),
+          o(r`Noktada \(F_z\)?`, "-1", r`\(xy+\cos(0)\cdot(x+y)=-1+0=-1\).`, "-1"),
+          o(r`\(z_x\)?`, "0", r`\(-F_x/F_z=0\).`, "0"),
+          o(r`\(z_y\)?`, "2", r`\(-2/(-1)=2\).`, "2"),
+          o(r`\(\Delta z\)?`, "0.02", r`\(0\cdot 0.01+2\cdot 0.01\).`, "0.02"),
+          o(r`\(f(1.01,-0.99)\approx\) ?`, ["1.02", "1,02"], r`\(1+0.02\). Soru 6'nın cevabı.`, "1.02"),
+          o(r`Noktada \(\sin\)'in içi \(xz+yz\) kaç?`, "0", r`\(1+(-1)=0\). \(\cos 0=1\).`, "0"),
+          o(r`\(F_z\) içindeki \(x+y\), noktada?`, "0", r`\(1-1\). Kosinüs terimi düşer.`, "0"),
+          o(r`\(F_x=0\) olmasının iki parçası?`, ["-1+1", "yz + z"], r`\(yz=-1\), \(\cos\cdot z=1\).`, "-1+1"),
+          m(r`Yaklaşımın sayısı?`, ["1.02", "0.98", "1", "1.01"], 0, r`Taban 1, \(\Delta z=0.02\).`),
+          o(r`Teğet düzlem neden yasal?`, ["surekli turevlenebilir", "turevlenebilir"], r`Soru, \(z=f(x,y)\)'nin sürekli türevlenebilir olduğunu söylemiş.`, "sürekli türevlenebilir"),
+          o(r`\(z_y\) kaçtı?`, "2", r`Artışın tamamı \(y\)'den geliyor.`, "2"),
+          o(r`Cevabı bir daha.`, ["1.02"], r`\(1.02\).`, "1.02"),
+        ],
+      },
+      {
+        id: "kritik",
+        title: "Tepe, çukur, eyer",
+        blurb: "Soru 8b. Temiz olan.",
+        dayanak: r`Kritik: iki kısmi birden 0. \(H=f_{xx}f_{yy}-(f_{xy})^2\). \(H<0\) eyer. \(H>0\) ve \(f_{xx}>0\) çukur, \(f_{xx}<0\) tepe. \(H=0\) test susar.`,
+        questions: [
+          o(r`Kritik nokta ne demek?`, ["iki kismi 0", "gradyan 0", "fx=fy=0"], r`Yokuş yok.`, "iki kısmi 0"),
+          o(r`\(f=x^3+y^3-3xy\). \(f_x\)?`, ["3x^2-3y"], r`Bir önceki adımdan.`, "3x^2-3y"),
+          o(r`\(f_y\)?`, ["3y^2-3x"], r`Simetri.`, "3y^2-3x"),
+          o(r`\(f_x=0\) ise \(y\) ne?`, ["x^2", "x2"], r`\(3x^2-3y=0\).`, "x^2"),
+          o(r`\(f_y=0\) ise \(x\) ne?`, ["y^2", "y2"], r`\(3y^2-3x=0\).`, "y^2"),
+          o(r`\(x=x^4\) denkleminin gerçel kökleri?`, ["0 ve 1", "0,1"], r`\(x(x^3-1)=0\).`, "0 ve 1"),
+          o(r`Kritik noktalar?`, ["0,0 ve 1,1", "(0,0),(1,1)"], r`\(y=x^2\). Başka gerçel çift yok.`, "(0,0) ve (1,1)"),
+          o(r`\(f_{xx}\)?`, "6x", r`\(3x^2-3y\)'nin \(x\) türevi.`, "6x"),
+          o(r`\(f_{xy}\)?`, "-3", r`\(f_x\)'in \(y\) türevi.`, "-3"),
+          o(r`\(H\)?`, ["36xy-9", "6x*6y-9"], r`\(36xy-(-3)^2\).`, "36xy-9"),
+          o(r`\((0,0)\)'da \(H\)?`, "-9", r`\(-9<0\). Eyer.`, "-9"),
+          o(r`\((0,0)\)'ın türü?`, ["eyer", "saddle"], r`\(H<0\).`, "eyer"),
+          o(r`\((1,1)\)'de \(H\)?`, "27", r`\(36-9\).`, "27"),
+          o(r`\((1,1)\)'de \(f_{xx}\)?`, "6", r`Pozitif. \(H>0\) ile birlikte çukur.`, "6"),
+          o(r`\((1,1)\)'in türü?`, ["yerel min", "lokal min", "minimum"], r`Çukur.`, "yerel min"),
+          o(r`\(f(1,1)\)?`, "-1", r`\(1+1-3=-1\).`, "-1"),
+          m(r`\(H=0\) ne demek?`, ["Test susar, başka yoldan bak", "Eyerdir", "Mutlaka minimum", "Kritik değildir"], 0, r`Soru 8a ve 8c'de test susacak. Bu yüzden ayrı adım.`),
+          o(r`\((0,0)\) yerel minimum mu? evet / hayır`, ["hayır", "hayir"], r`Eyer. Bir yönde tepe, bir yönde çukur.`, "hayır"),
+          m(r`Yerel minimum, kapalı bir bölgenin en küçük değeri midir?`, ["Hayır, sınıfta daha küçük çıkabilir", "Evet, her zaman", "Yalnız Hessian pozitifse", "Yalnız orijinde"], 0, r`İçerideki çukur, kenarın altında kalmak zorunda değil.`),
+          o(r`8b'yi tek satırda sınıfla.`, ["(0,0) eyer, (1,1) yerel min", "0,0 eyer 1,1 min"], r`İki nokta, iki hüküm.`, "(0,0) eyer, (1,1) yerel min"),
+        ],
+      },
+      {
+        id: "eksen",
+        title: "Eksen boyu kritik",
+        blurb: "Soru 8a. Test susar, işarete bak.",
+        dayanak: r`\(f=x^2 y\, e^{-x^2+y^2}\). Üs hiç sıfır olmaz. \(f_y=x^2(1+2y^2)\,e^{\cdots}\). \(1+2y^2>0\). Kritik küme \(x=0\), yani \(y\)-ekseni.`,
+        questions: [
+          o(r`\(e^{-x^2+y^2}\) hiç 0 olur mu? evet / hayır`, ["hayır", "hayir"], r`Üs, sıfır üretmez. Kritik nokta ondan gelmez.`, "hayır"),
+          m(r`Üs nasıl ayrılır?`, ["\(e^{-x^2}e^{y^2}\)", "\(e^{-x^2}+y^2\)", "\(e^{-x^2+y}+2\)", "\(e^{x^2}e^{y^2}\)" ], 0, r`Toplam üs, çarpım demektir. Toplama değil.`),
+          o(r`\(f_y\)'nin \(e\) hariç çarpanı?`, ["x^2(1+2y^2)", "x2(1+2y2)"], r`\(y e^{y^2}\)'nin türevi \(e^{y^2}(1+2y^2)\).`, "x^2(1+2y^2)"),
+          o(r`\(1+2y^2=0\) olur mu? evet / hayır`, ["hayır", "hayir"], r`En az 1.`, "hayır"),
+          o(r`\(f_y=0\) ancak hangi şartta?`, ["x=0"], r`Geriye \(x^2=0\) kalır.`, "x=0"),
+          o(r`\(x=0\) iken \(f_x\) de 0 mı? evet / hayır`, ["evet", "e"], r`\(f_x\)'te \(x\) çarpanı var. Eksenin her noktasında ikisi de 0.`, "evet"),
+          o(r`Kritik küme?`, ["y ekseni", "x=0", "(0,y)"], r`Bütün \(\{(0,y)\}\).`, "y-ekseni"),
+          o(r`\((1,0)\) kritik mi? evet / hayır`, ["hayır", "hayir"], r`\(f_y(1,0)=e^{-1}\neq 0\). \(f_x=0\) yetmez.`, "hayır"),
+          o(r`\((0,5)\) kritik mi? evet / hayır`, ["evet", "e"], r`Eksenin her noktası kritik.`, "evet"),
+          o(r`Eksenin üstünde \(f(0,y)\)?`, "0", r`\(x^2=0\).`, "0"),
+          o(r`\(y_0>0\) ise \((0,y_0)\)'ın türü?`, ["yerel min", "minimum"], r`Yakında \(y>0\), \(f=x^2 y e^{\cdots}\ge 0\).`, "yerel min"),
+          o(r`\(y_0<0\) ise türü?`, ["yerel max", "maksimum"], r`\(f\le 0\), değer 0. Tepe.`, "yerel max"),
+          o(r`\((0,0)\)'ın türü?`, ["eyer"], r`\(y=x^2\) üzerinde \(f>0\), \(y=-x^2\) üzerinde \(f<0\).`, "eyer"),
+          o(r`\((0,2)\)'yi sınıfla.`, ["yerel min", "min"], r`Pozitif \(y\). Değer 0.`, "yerel min"),
+          o(r`\((0,-3)\)'ü sınıfla.`, ["yerel max", "max"], r`Negatif \(y\).`, "yerel max"),
+          m(r`\(f_x=0\) için \(x=0\) veya \(x=\pm 1\) veya \(y=0\). Bu kritik için yeter mi?`, ["Hayır, \(f_y\) de 0 olmalı", "Evet", "Yalnız \(x=\pm 1\) yeter", "Yalnız \(y=0\) yeter"], 0, r`İki denklem birden. \(x=\pm 1\)'de \(f_y\) yaşar.`),
+          m(r`Eksen boyu kritikken Hessian neden işe yaramaz?`, ["Doğru boyunca sabit, test susar", "Üs tanımsız", "Nokta yok", "Hep eyer der"], 0, r`\(f\) eksende 0. İşarete bak.`),
+          o(r`Kritik bir noktada \(f\)'nin değeri?`, "0", r`Hepsi eksende.`, "0"),
+          o(r`\(f_y(1,0)\) sıfır mı? evet / hayır`, ["hayır", "hayir"], r`\(e^{-1}\).`, "hayır"),
+          o(r`8a'nın hükmü?`, ["ust min alt max orijin eyer", "y>0 min y<0 max 0 eyer"], r`\(y\)-ekseni. Üst yarı yerel min, alt yarı yerel max, orijin eyer.`, "üst min, alt max, orijin eyer"),
+        ],
+      },
+      {
+        id: "bolumf",
+        title: "İki doğru",
+        blurb: "Soru 8c. Orijin domainde değil.",
+        dayanak: r`\(f=xy/(x^2+y^2)\), \((x,y)\neq(0,0)\). \(\lvert f\rvert\le 1/2\). \(y=x\) üzerinde \(1/2\), \(y=-x\) üzerinde \(-1/2\). Kritik noktalar bu iki doğru, orijin hariç.`,
+        questions: [
+          o(r`\((0,0)\) domainde mi? evet / hayır`, ["hayır", "hayir"], r`Payda sıfır. Kritik aday olamaz.`, "hayır"),
+          o(r`\(\lvert f\rvert\) en fazla kaç?`, "1/2", r`\((x-y)^2\ge 0\) verince \(xy\le (x^2+y^2)/2\).`, "1/2"),
+          o(r`\(y=x\) üzerinde \(f\)?`, "1/2", r`\(x^2/(2x^2)\).`, "1/2"),
+          o(r`\(y=-x\) üzerinde \(f\)?`, "-1/2", r`\(-x^2/(2x^2)\).`, "-1/2"),
+          o(r`\(f_x\)'in payı, payda karesi hariç?`, ["y(y^2-x^2)", "y(y2-x2)"], r`Bölüm kuralı: \(y(x^2+y^2-2x^2)\).`, "y(y^2-x^2)"),
+          o(r`\(f_y\)'nin payı?`, ["x(x^2-y^2)", "x(x2-y2)"], r`\(x(x^2+y^2-2y^2)\).`, "x(x^2-y^2)"),
+          o(r`İki kısmi birden 0 ise, orijin hariç ne doğrudur?`, ["y^2=x^2", "y=x veya y=-x"], r`\(y^2\neq x^2\) olsa \(x=y=0\) gerekirdi, o da domain dışı.`, "y^2=x^2"),
+          o(r`\(x\) ekseni, \(x\neq 0\), kritik mi? evet / hayır`, ["hayır", "hayir"], r`\(f_y=1/x\neq 0\).`, "hayır"),
+          o(r`\(y=x\) üzerindeki bir noktanın türü?`, ["yerel max", "maksimum", "global max"], r`Değer tavan \(1/2\). Daha yükseği yok.`, "yerel max"),
+          o(r`\(y=-x\) üzerindeki bir noktanın türü?`, ["yerel min", "minimum"], r`Değer taban \(-1/2\).`, "yerel min"),
+          m(r`Doğru boyunca fonksiyon sabit. Hessian?`, ["Susar, \(H=0\)", "Hep pozitif", "Hep negatif", "Gerekmez, domain boş"], 0, r`Bir yönde ikinci türev 0. Hükmü \(\lvert f\rvert\le 1/2\) verir.`),
+          o(r`\(f(1,1)\)?`, "1/2", r`Doğru \(y=x\).`, "1/2"),
+          o(r`\(f(1,-1)\)?`, "-1/2", r`Doğru \(y=-x\).`, "-1/2"),
+          o(r`\(f(1,0)\)?`, "0", r`Pay 0. Eksen kritik değil, sadece değer 0.`, "0"),
+          o(r`\(x^2+y^2\ge 2xy\) hangi kareden gelir?`, ["(x-y)^2", "(x-y)2"], r`Aç: \(x^2-2xy+y^2\ge 0\).`, "(x-y)^2"),
+          o(r`Kritik küme?`, ["y=x ve y=-x", "y=±x orijin haric"], r`İki doğru, orijin delinmiş.`, "y=x ve y=-x, orijin hariç"),
+          m(r`Orijin neden kritik nokta sayılmaz?`, ["Domainde yok", "Türev sıfır değil diye", "Hessian negatif", "Fonksiyon 0"], 0, r`Payda tanımsız. Nokta, fonksiyonun evinde değil.`),
+          o(r`Maksimum değer?`, "1/2", r`Tavan.`, "1/2"),
+          o(r`Minimum değer?`, "-1/2", r`Taban.`, "-1/2"),
+          o(r`8c hükmü?`, ["y=x max, y=-x min", "dogru max ve min"], r`\(y=x\) yerel (ve global) max, \(y=-x\) yerel (ve global) min. Orijin yok.`, "y=x max, y=-x min"),
+        ],
+      },
+    ];
+
+    const KEY = "math120-w10-v1";
+    const app = document.querySelector("#app");
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
+    function rich(s) {
+      const str = String(s);
+      const katex = window.katex;
+      if (!katex) return escapeHtml(str);
+      const re = /\\\((.+?)\\\)|\\\[(.+?)\\\]/gs;
+      if (!str.includes("\\")) return escapeHtml(str);
+      let out = "", last = 0;
+      for (const match of str.matchAll(re)) {
+        out += escapeHtml(str.slice(last, match.index));
+        out += katex.renderToString(match[1] ?? match[2], { throwOnError: false, displayMode: match[2] != null });
+        last = match.index + match[0].length;
+      }
+      return out + escapeHtml(str.slice(last));
+    }
+    function fold(s) {
+      return s.replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c").replace(/â/g, "a").replace(/î/g, "i");
+    }
+    function norm(s) {
+      let t = fold(String(s).trim().toLowerCase());
+      t = t.replace(/[−–—]/g, "-");
+      t = t.replace(/['’]/g, "");
+      t = t.replace(/√/g, "sqrt");
+      t = t.replace(/kok/g, "sqrt");
+      t = t.replace(/⟨|⟩|〈|〉|\(|\)|\[|\]|\{|\}/g, "");
+      t = t.replace(/\\/g, "");
+      t = t.replace(/[*\s·⋅_]/g, "");
+      t = t.replace(/⋅/g, "");
+      return t;
+    }
+    function good(user, accepted) {
+      const u = norm(user);
+      if (!u) return false;
+      return accepted.some((item) => norm(item) === u);
+    }
+
+    function load() {
+      try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
+      catch { return {}; }
+    }
+    let progress = load();
+    progress.steps ||= {};
+    function save() { localStorage.setItem(KEY, JSON.stringify(progress)); }
+
+    let view = { name: "home" };
+
+    function fresh(step) {
+      return { queue: step.questions.map((_, i) => i), mastered: [], seen: [], mistakes: 0 };
+    }
+    function stateOf(step) {
+      return progress.steps[step.id] || fresh(step);
+    }
+    function unlocked(index) {
+      if (index === 0) return true;
+      const prev = progress.steps[steps[index - 1].id];
+      return Boolean(prev && prev.mastered && prev.mastered.length === 20);
+    }
+
+    function renderHome() {
+      const done = steps.filter((step) => (progress.steps[step.id]?.mastered || []).length === 20).length;
+      const cards = steps.map((step, index) => {
+        const st = progress.steps[step.id];
+        const n = st ? st.mastered.length : 0;
+        const open = unlocked(index);
+        const finished = n === 20;
+        return `<button class="node ${finished ? "done" : ""}" data-i="${index}" ${open ? "" : "disabled"}>
+          <span class="dot">${finished ? "✓" : index + 1}</span>
+          <span><b>${step.title}</b><span class="quiet">${step.blurb}</span></span>
+          <span class="tag">${open ? (finished ? "bitti" : n + "/20") : "kilit"}</span>
+        </button>`;
+      }).join("");
+      app.innerHTML = `<div class="shell">
+        <h1>W10 <span>adım adım</span></h1>
+        <p class="quiet">Recitation 10. Her kavram, dayandığı kavramla birlikte. 16 adım, adımda 20 soru. Çoğu açık uçlu. Yanlış olan sıranın sonuna gider.</p>
+        <div class="card hero">
+          <b>${done} / ${steps.length} adım oturdu</b>
+          <div class="bar"><span style="width:${(done / steps.length) * 100}%"></span></div>
+          <p class="quiet">Sıra: kısmi türev, zincir, birim vektör, yönlü türev, kapalı türev, teğet düzlem, kritik nokta.</p>
+        </div>
+        <div class="path">${cards}</div>
+      </div>`;
+      app.querySelectorAll(".node").forEach((button) => {
+        button.onclick = () => {
+          const step = steps[Number(button.dataset.i)];
+          view = { name: "ask", id: step.id };
+          if (!progress.steps[step.id]) progress.steps[step.id] = fresh(step);
+          save();
+          render();
+        };
+      });
+    }
+
+    function renderAsk() {
+      const step = steps.find((item) => item.id === view.id);
+      const st = stateOf(step);
+      if (st.mastered.length === 20) return renderDone(step, st);
+      const qi = st.queue[0];
+      const q = step.questions[qi];
+      const repeat = st.seen.includes(qi);
+      const choices = q.k === "m"
+        ? `<div class="choices">${q.choices.map((choice, i) => `<button class="choice" data-i="${i}">${rich(choice)}</button>`).join("")}</div>`
+        : `<input class="answer" id="ans" placeholder="${escapeHtml(q.ph)}" autocomplete="off">`;
+      app.innerHTML = `<div class="shell">
+        <div class="top">
+          <button class="btn ghost" id="back">Adımlar</button>
+          <span class="quiet">${step.title}</span>
+        </div>
+        <div class="bar"><span style="width:${(st.mastered.length / 20) * 100}%"></span></div>
+        <div class="pills">
+          <span class="pill">${st.mastered.length + 1} / 20</span>
+          ${repeat ? `<span class="pill hot">tekrar</span>` : ""}
+        </div>
+        <div class="dayanak">${rich(step.dayanak)}</div>
+        <article class="card prompt">${rich(q.q)}</article>
+        ${choices}
+        <div class="row">
+          ${q.k === "o" ? `<button class="btn" id="check">Kontrol</button>` : `<span class="quiet">Birini seç.</span>`}
+        </div>
+      </div>`;
+      app.querySelector("#back").onclick = () => { view = { name: "home" }; render(); };
+      if (q.k === "m") {
+        app.querySelectorAll(".choice").forEach((button) => {
+          button.onclick = () => judge(step, st, qi, Number(button.dataset.i) === q.correct, q.choices[q.correct]);
+        });
+      } else {
+        const input = app.querySelector("#ans");
+        input.focus();
+        const go = () => judge(step, st, qi, good(input.value, q.a), q.a[0]);
+        app.querySelector("#check").onclick = go;
+        input.onkeydown = (event) => { if (event.key === "Enter") go(); };
+      }
+    }
+
+    function judge(step, st, qi, ok, shown) {
+      const q = step.questions[qi];
+      if (!st.seen.includes(qi) && !ok) st.mistakes += 1;
+      if (!st.seen.includes(qi)) st.seen.push(qi);
+      st.queue.shift();
+      if (ok) st.mastered.push(qi);
+      else st.queue.push(qi);
+      progress.steps[step.id] = st;
+      save();
+      const pretty = q.k === "m" ? q.choices[q.correct] : shown;
+      app.querySelectorAll(".choice").forEach((button) => { button.disabled = true; });
+      const input = app.querySelector("#ans");
+      if (input) input.disabled = true;
+      const check = app.querySelector("#check");
+      if (check) check.remove();
+      const box = document.createElement("div");
+      box.className = "explain " + (ok ? "good" : "bad");
+      box.innerHTML = `<b>${ok ? "Doğru." : "Bu değildi."}</b> ${rich(q.why)}<p>Cevap: ${rich(String(pretty))}</p>`;
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = `<span></span><button class="btn" id="next">${st.mastered.length === 20 ? "Adımı bitir" : "Devam"}</button>`;
+      const shell = app.querySelector(".shell");
+      shell.appendChild(box);
+      shell.appendChild(row);
+      const next = app.querySelector("#next");
+      next.focus();
+      next.onclick = () => render();
+      document.onkeydown = (event) => {
+        if (event.key === "Enter") { document.onkeydown = null; render(); }
+      };
+    }
+
+    function renderDone(step, st) {
+      const index = steps.findIndex((item) => item.id === step.id);
+      const nxt = steps[index + 1];
+      app.innerHTML = `<div class="shell">
+        <article class="card hero">
+          <p class="quiet">${step.title}</p>
+          <h1>${st.mistakes === 0 ? "Pürüzsüz." : "Oturdu."}</h1>
+          <p>${st.mistakes === 0 ? "Yirmi soru da ilk seferde geldi." : st.mistakes + " soru ikinci turda yerine oturdu."}</p>
+          <div class="row">
+            ${nxt ? `<button class="btn" id="go">${nxt.title}</button>` : ""}
+            <button class="btn ghost" id="home">Adımlar</button>
+          </div>
+        </article>
+      </div>`;
+      const go = app.querySelector("#go");
+      if (go) go.onclick = () => {
+        view = { name: "ask", id: nxt.id };
+        if (!progress.steps[nxt.id]) progress.steps[nxt.id] = fresh(nxt);
+        save();
+        render();
+      };
+      app.querySelector("#home").onclick = () => { view = { name: "home" }; render(); };
+    }
+
+    function render() {
+      if (view.name === "ask") renderAsk();
+      else renderHome();
+    }
+    function boot(tries) {
+      const bad = steps.filter((step) => step.questions.length !== 20);
+      if (bad.length) {
+        app.innerHTML = `<div class="shell"><p>Eksik adım: ${bad.map((step) => step.title + " " + step.questions.length).join(", ")}</p></div>`;
+        return;
+      }
+      if (!window.katex && tries < 40) { setTimeout(() => boot(tries + 1), 40); return; }
+      render();
+    }
+    boot(0);
+  </script>
+</body>
+</html>
