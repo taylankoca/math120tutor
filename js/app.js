@@ -224,6 +224,8 @@ function renderHome() {
     </section>
     <div class="chapters">${cards}</div>
     <div class="row">
+      <a class="btn ghost" href="ch14.html">Bölüm 14 uç değer</a>
+      <a class="btn ghost" href="w10.html">W10 adımları</a>
       <a class="btn ghost" href="formulas.html">Eski formül kâğıdı</a>
       <button class="btn ghost small" id="reset">İlerlemeyi sıfırla</button>
     </div>

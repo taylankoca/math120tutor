@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MATH120 · Bölüm 14</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <style>
+    :root {
+      --bg: #f3efe4; --ink: #241f1a; --muted: #6d6458; --card: #fffdf8;
+      --line: #e4d9c6; --green: #2f7d46; --green-d: #246338; --green-s: #e5f4e8;
+      --red: #b94a3e; --red-s: #fdecea; --amber: #a56b12; --amber-s: #fff4df;
+      --shadow: 0 10px 30px rgba(60, 42, 20, 0.06);
+      font-family: "Avenir Next", Nunito, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); }
+    body { min-height: 100vh; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(720px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 72px; }
+    h1 { font-size: 1.7rem; margin: 0; letter-spacing: -0.03em; }
+    h1 span { color: var(--green); }
+    .quiet { color: var(--muted); line-height: 1.45; }
+    .card, .node, .choice {
+      background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+      box-shadow: var(--shadow);
+    }
+    .hero { padding: 22px; margin: 18px 0; }
+    .path { display: grid; gap: 10px; }
+    .node {
+      display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center;
+      padding: 14px 16px; text-align: left; width: 100%; border-bottom: 4px solid #efe4d2;
+    }
+    .node:disabled { cursor: default; opacity: 0.55; }
+    .node.done { outline: 3px solid #cfe6d4; }
+    .dot {
+      width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+      font-weight: 800; background: #f6f0e4; color: var(--muted);
+    }
+    .node.done .dot { background: var(--green); color: white; }
+    .node b { display: block; }
+    .tag { font-size: 0.78rem; font-weight: 800; color: var(--amber); }
+    .btn {
+      border: 0; background: var(--green); color: white; border-radius: 16px;
+      padding: 14px 18px; font-weight: 700; border-bottom: 4px solid var(--green-d);
+    }
+    .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); border-bottom-width: 1px; }
+    .btn:disabled { opacity: 0.45; cursor: default; }
+    .bar { height: 10px; background: #efe6d6; border-radius: 99px; overflow: hidden; margin: 12px 0; }
+    .bar > span { display: block; height: 100%; background: var(--green); }
+    .dayanak, .ders, .sozluk { border-radius: 16px; padding: 12px 14px; line-height: 1.5; margin: 0 0 12px; }
+    .dayanak { background: var(--amber-s); }
+    .ders { background: var(--green-s); }
+    .sozluk { background: #e7eef8; }
+    .ipucu { color: var(--muted); line-height: 1.45; margin: 0 0 12px; }
+    .prompt { padding: 22px 20px; font-size: 1.16rem; line-height: 1.5; margin-bottom: 12px; }
+    .choices { display: grid; gap: 10px; }
+    .choice { text-align: left; padding: 16px; border-bottom: 4px solid #efe4d2; min-height: 58px; }
+    .choice.good { background: var(--green-s); border-color: var(--green); }
+    .choice.bad { background: var(--red-s); border-color: var(--red); }
+    .answer {
+      width: 100%; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px;
+      background: white; font-size: 1.05rem;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 12px; }
+    .explain { margin-top: 14px; padding: 16px 18px; border-radius: 18px; line-height: 1.5; }
+    .explain.good { background: var(--green-s); }
+    .explain.bad { background: var(--red-s); }
+    .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .pill { background: #efe6d6; border-radius: 99px; padding: 4px 10px; font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+    .pill.hot { background: var(--amber-s); color: var(--amber); }
+    .top { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 8px; }
+    .katex { font-size: 1.05em; }
+    .sec { font-size: 0.78rem; font-weight: 800; color: var(--green); letter-spacing: 0.04em; text-transform: uppercase; margin: 18px 0 8px; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    const r = String.raw;
+    const o = (q, a, why) => ({ k: "o", q, a: [].concat(a), why, ph: "" });
+    const m = (q, choices, correct, why) => ({ k: "m", q, choices, correct, why });
+
+    const steps = [
+      {
+        id: "kritik",
+        sec: "14.1 Extreme Values",
+        title: "Yokuş yok",
+        blurb: "Yerel uçta gradyan sıfırdır.",
+        dayanak: r`Yerel tepe veya çukurda yokuş yoktur. İki kısmi türev birden sıfırdır: \(f_x=0\) ve \(f_y=0\). Bu noktalara kritik nokta denir.`,
+        questions: [
+          o(r`İçeride yerel uç için ilk şart nedir?`, [r`fx=0 ve fy=0`, r`fx=fy=0`, r`gradyan 0`], r`İki kısmi birden sıfır.`),
+          o(r`\(\nabla f=\mathbf 0\) ne demektir?`, [r`fx=0 ve fy=0`, r`kritik nokta`, r`iki kismi sifir`], r`Gradyanın her bileşeni 0.`),
+          o(r`\(f=x+y\). \(f_x\)?`, [r`1`], r`\(y\) sabit. \(x\)'in türevi 1.`),
+          o(r`\(f=x+y\). \(f_y\)?`, [r`1`], r`\(x\) sabit.`),
+          o(r`\(f=x+y\). Kritik nokta var mı? evet / hayır`, [r`hayır`, r`hayir`], r`\(\langle 1,1\rangle\) hiç sıfır olmaz.`),
+          o(r`\(f=x^2+y^2\). \(f_x\)?`, [r`2x`], r`\(y^2\) sabit.`),
+          o(r`\(f=x^2+y^2\). \(f_y\)?`, [r`2y`], r`\(x^2\) sabit.`),
+          o(r`\(f=x^2+y^2\). Tek kritik nokta?`, [r`(0,0)`, r`0,0`], r`\(2x=0\), \(2y=0\).`),
+          o(r`\(f=x^2+y^2+2x\). \(f_x\)?`, [r`2x+2`], r`\(x^2\) türev \(2x\), \(2x\) türev 2.`),
+          o(r`\(f=x^2+y^2+2x\). Kritik nokta?`, [r`(-1,0)`, r`-1,0`], r`\(2x+2=0\Rightarrow x=-1\), \(2y=0\).`),
+          o(r`\(f=4-x^2-y^2\). \(f_x\)?`, [r`-2x`], r`\(-x^2\)'nin türevi.`),
+          o(r`\(f=4-x^2-y^2\). Kritik nokta?`, [r`(0,0)`, r`0,0`], r`\(-2x=0\), \(-2y=0\).`),
+          o(r`\(f=xy\). \(f_x\)?`, [r`y`], r`\(y\) sabit çarpan.`),
+          o(r`\(f=xy\). Kritik nokta?`, [r`(0,0)`, r`0,0`], r`\(y=0\) ve \(x=0\).`),
+          m(r`Kritik nokta her zaman yerel uç mudur?`, [r`Hayır, eyer de olabilir`, r`Evet, hep tepe veya çukur`, r`Yalnız H>0 ise kritik olur`, r`Gradyan 1 olunca olur`], 0, r`Adaydır. Sınıfı sonra bakılır.`),
+          o(r`\(f=x^3+y^3-3xy\). \(f_x\)?`, [r`3x^2-3y`, r`3x2-3y`], r`\(x^3\to 3x^2\), \(-3xy\to -3y\).`),
+          o(r`\(f=x^3+y^3-3xy\). \(f_y\)?`, [r`3y^2-3x`, r`3y2-3x`], r`\(y^3\to 3y^2\), \(-3xy\to -3x\).`),
+          o(r`Açık bir bölgede \(\nabla f\) hiç sıfır olmuyorsa yerel uç?`, [r`yoktur`, r`yok`], r`Yokuş varsa o noktada durmaz.`),
+          o(r`\(f=(x-1)^2+(y+2)^2\). Kritik nokta?`, [r`(1,-2)`, r`1,-2`], r`İki kare sıfırken.`),
+          o(r`Kritik noktada \(\lvert\nabla f\rvert\) kaçtır?`, [r`0`], r`Sıfır vektörün boyu 0.`),
+        ],
+      },
+      {
+        id: "bul",
+        sec: "14.1 Extreme Values",
+        title: "Kritik nokta bul",
+        blurb: "İki denklemi birlikte çöz.",
+        dayanak: r`\(f_x=0\) ve \(f_y=0\) sistemini çöz. Her gerçel çözüm bir kritik noktadır. Sistemi yazmadan nokta arama.`,
+        questions: [
+          o(r`\(f=x^2+y^2-4x+6y\). \(f_x\)?`, [r`2x-4`], r`\(x^2\to 2x\), \(-4x\to -4\).`),
+          o(r`\(f=x^2+y^2-4x+6y\). Kritik nokta?`, [r`(2,-3)`, r`2,-3`], r`\(2x-4=0\), \(2y+6=0\).`),
+          o(r`\(f=x^2-xy+y^2\). \(f_x\)?`, [r`2x-y`, r`2x-y`], r`\(x^2\to 2x\), \(-xy\to -y\).`),
+          o(r`\(f=x^2-xy+y^2\). \(f_y\)?`, [r`-x+2y`, r`2y-x`], r`\(-xy\to -x\), \(y^2\to 2y\).`),
+          o(r`\(f=x^2-xy+y^2\). Kritik nokta?`, [r`(0,0)`, r`0,0`], r`\(2x=y\), \(x=2y\) birlikte yalnız 0.`),
+          o(r`\(f=x^3+y^3-3xy\). \(f_x=0\) ne verir?`, [r`y=x^2`, r`y=x2`], r`\(3x^2-3y=0\Rightarrow y=x^2\).`),
+          o(r`\(f=x^3+y^3-3xy\), \(y=x^2\) iken \(f_y=0\) ne ister?`, [r`x=x^4`, r`x=y^2`], r`\(3y^2-3x=0\Rightarrow x=y^2=(x^2)^2=x^4\).`),
+          o(r`\(x=x^4\) gerçel çözümleri?`, [r`0 ve 1`, r`0,1`], r`\(x-x^4=x(1-x^3)=0\). \(x=0\) veya \(x=1\).`),
+          o(r`\(f=x^3+y^3-3xy\). Kritik noktalar?`, [r`(0,0) ve (1,1)`, r`(0,0),(1,1)`], r`\(x=0\Rightarrow y=0\). \(x=1\Rightarrow y=1\.`),
+          o(r`\(f=e^{-(x^2+y^2)}\). \(f_x\)'in işareti \(x\) ile nasıl?`, [r`eksi x`, r`-x e^...`, r`zıt`], r`Zincir: \(-2x\,e^{-(x^2+y^2)}\).`),
+          o(r`\(f=e^{-(x^2+y^2)}\). Kritik nokta?`, [r`(0,0)`, r`0,0`], r`\(-2x e^{\ldots}=0\Rightarrow x=0\), aynı \(y\).`),
+          o(r`\(f=x^4+y^4\). Kritik nokta?`, [r`(0,0)`, r`0,0`], r`\(4x^3=0\), \(4y^3=0\.`),
+          o(r`\(f=(x^2+y^2-1)^2\). \(f_x=4x(x^2+y^2-1)\). \(x=0\) ve \(x^2+y^2=1\) aday mı? evet / hayır`, [r`evet`, r`e`], r`Çarpım 0; iki aile birden.`),
+          o(r`\(f=x^2+y^2\), \(x>0\) yarı düzleminde kritik nokta var mı? evet / hayır`, [r`hayır`, r`hayir`], r`Tek kritik \((0,0)\) domainde değil.`),
+          m(r`Kısmi türevler tanımsız olan nokta kritik sayılır mı?`, [r`Ayrı aday olabilir`, r`Asla kritik olmaz`, r`Hep eyerdir`, r`H=0 demektir`], 0, r`Tanımda gradyanın var olup 0 olması gerekir; tanımsız yerler ayrıca listelenir.`),
+          o(r`\(f=xy+1/x+1/y\) (\(x\neq 0,y\neq 0\)). \(f_x\)?`, [r`y-1/x^2`, r`y-1/x2`], r`\(xy\to y\), \(x^{-1}\to -x^{-2}\).`),
+          o(r`\(f=xy+1/x+1/y\). Kritik noktada \(y=1/x^2\) ve \(x=1/y^2\). \(x\)?`, [r`1`], r`\(x=1/(1/x^4)=x^4\Rightarrow x^4-x=0\Rightarrow x(x^3-1)=0\). Domainde \(x=1\).`),
+          o(r`Bu kritik noktada \(y\)?`, [r`1`], r`\(y=1/x^2=1\).`),
+          o(r`\(f=\sin x+\sin y\). Bir kritik nokta?`, [r`(pi/2,pi/2)`, r`(π/2,π/2)`, r`pi/2,pi/2`], r`\(\cos x=0\), \(\cos y=0\). Örnek \((\pi/2,\pi/2)\).`),
+          o(r`\(f=\sin x+\sin y\). \(f_x=0\) için bir \(x\)?`, [r`pi/2`, r`π/2`, r`3pi/2`], r`\(\cos x=0\).`),
+        ],
+      },
+      {
+        id: "hessian",
+        sec: "14.1 Extreme Values",
+        title: "Hessian konuşur",
+        blurb: "H tepeyi, çukuru, eyeri ayırır.",
+        dayanak: r`\(H=f_{xx}f_{yy}-(f_{xy})^2\). \(H>0\) ve \(f_{xx}>0\): yerel min. \(H>0\) ve \(f_{xx}<0\): yerel max. \(H<0\): eyer. \(H=0\): test susar.`,
+        questions: [
+          o(r`Hessian \(H\) formülü?`, [r`fxx fyy-(fxy)^2`, r`fxx*fyy-(fxy)^2`], r`Çarpım eksi karışık kare.`),
+          o(r`\(H>0\) ve \(f_{xx}>0\) ise?`, [r`yerel min`, r`yerel minimum`, r`cukur`], r`İki yönde yukarı bükülür.`),
+          o(r`\(H>0\) ve \(f_{xx}<0\) ise?`, [r`yerel max`, r`yerel maksimum`, r`tepe`], r`İki yönde aşağı.`),
+          o(r`\(H<0\) ise?`, [r`eyer`, r`saddle`], r`İşaretler zıt yönde.`),
+          o(r`\(H=0\) ise test ne der?`, [r`susar`, r`karar veremez`, r`bilinemez`], r`Başka yola bak.`),
+          o(r`\(f=x^2+y^2\). \(f_{xx}\)?`, [r`2`], r`\(f_x=2x\), bir kez daha.`),
+          o(r`\(f=x^2+y^2\). \(f_{xy}\)?`, [r`0`], r`\(f_x=2x\) içinde \(y\) yok.`),
+          o(r`\(f=x^2+y^2\) at \((0,0)\). \(H\)?`, [r`4`], r`\(2\cdot 2-0=4\.`),
+          o(r`\(f=x^2+y^2\) at \((0,0)\). Türü?`, [r`yerel min`, r`minimum`], r`\(H=4>0\), \(f_{xx}=2>0\.`),
+          o(r`\(f=x^2-y^2\). \(f_{yy}\)?`, [r`-2`], r`\(f_y=-2y\).`),
+          o(r`\(f=x^2-y^2\) at \((0,0)\). \(H\)?`, [r`-4`], r`\(2\cdot(-2)-0=-4\.`),
+          o(r`\(f=x^2-y^2\) at \((0,0)\). Türü?`, [r`eyer`, r`saddle`], r`\(H<0\.`),
+          o(r`\(f=4-x^2-y^2\). \(f_{xx}\)?`, [r`-2`], r`\(f_x=-2x\).`),
+          o(r`\(f=4-x^2-y^2\) at \((0,0)\). Türü?`, [r`yerel max`, r`maksimum`], r`\(H=4>0\), \(f_{xx}=-2<0\.`),
+          o(r`\(f=x^3+y^3-3xy\). \(f_{xx}\)?`, [r`6x`], r`\(f_x=3x^2-3y\), türev \(6x\.`),
+          o(r`\(f=x^3+y^3-3xy\). \(f_{xy}\)?`, [r`-3`], r`\(f_x=3x^2-3y\) içinde \(y\) türev \(-3\.`),
+          o(r`Aynı \(f\) at \((0,0)\). \(H\)?`, [r`-9`], r`\(0\cdot 0-(-3)^2=-9\.`),
+          o(r`Aynı \(f\) at \((1,1)\). \(H\)?`, [r`27`], r`\(6\cdot 6-9=36-9=27\.`),
+          m(r`\(H>0\) tek başına tepe mi çukur mu söyler?`, [r`Hayır, \(f_{xx}\) de lazım`, r`Evet, hep çukur`, r`Evet, hep tepe`, r`H yeter, işaret gerekmez`], 0, r`\(H\) aynı tipi garanti eder; hangisi olduğunu \(f_{xx}\) seçer.`),
+          o(r`\(f=x^4+y^4\) at \((0,0)\). \(H\)?`, [r`0`], r`Bütün ikinci türevler 0. Test susar; yine de min.`),
+        ],
+      },
+      {
+        id: "sinif",
+        sec: "14.1 Extreme Values",
+        title: "Tepe, çukur, eyer",
+        blurb: "Noktayı bul, H ile sınıfla.",
+        dayanak: r`Kritik noktayı çöz, \(H\)'yi o noktada hesapla, sınıfı yaz. Yerel min, yerel max veya eyer.`,
+        questions: [
+          o(r`\(f=x^2+y^2\) at \((0,0)\). Sınıf?`, [r`yerel min`, r`minimum`], r`\(H>0\), \(f_{xx}>0\.`),
+          o(r`\(f=x^2+y^2\) at \((0,0)\). \(f\) değeri?`, [r`0`], r`İki kare sıfır.`),
+          o(r`\(f=-x^2-y^2\) at \((0,0)\). Sınıf?`, [r`yerel max`, r`maksimum`], r`\(H>0\), \(f_{xx}<0\.`),
+          o(r`\(f=x^2-y^2\) at \((0,0)\). Sınıf?`, [r`eyer`], r`\(H<0\.`),
+          o(r`\(f=x^2+y^2+2x\). Kritik \((-1,0)\). \(f\) değeri?`, [r`-1`], r`\((x+1)^2+y^2-1\).`),
+          o(r`\(f=x^2+y^2+2x\) at \((-1,0)\). Sınıf?`, [r`yerel min`, r`minimum`], r`Tam kare artı sabit; çukur.`),
+          o(r`\(f=x^3+y^3-3xy\) at \((0,0)\). Sınıf?`, [r`eyer`], r`\(H=-9<0\.`),
+          o(r`\(f=x^3+y^3-3xy\) at \((1,1)\). Sınıf?`, [r`yerel min`, r`minimum`], r`\(H=27>0\), \(f_{xx}=6>0\.`),
+          o(r`\(f=x^3+y^3-3xy\) at \((1,1)\). \(f\) değeri?`, [r`-1`], r`\(1+1-3=-1\.`),
+          o(r`\(f=4-x^2-y^2\) at \((0,0)\). \(f\) değeri?`, [r`4`], r`Tepe değeri.`),
+          o(r`\(f=xy\) at \((0,0)\). \(H\)?`, [r`-1`], r`\(f_{xx}=0\), \(f_{yy}=0\), \(f_{xy}=1\). \(H=-1\.`),
+          o(r`\(f=xy\) at \((0,0)\). Sınıf?`, [r`eyer`], r`\(H<0\.`),
+          m(r`Yerel minimum, global minimum mudur?`, [r`Hayır`, r`Evet`, r`H>0 ise evet`, r`Yalnız polinomlarda`], 0, r`Başka yerde daha küçük değer olabilir.`),
+          o(r`\(f=x^4+y^4\) at \((0,0)\). \(H=0\). Yine de sınıf? (işarete bak)`, [r`yerel min`, r`minimum`], r`\(f\ge 0\), yalnız 0'da 0.`),
+          o(r`\(f=(x^2+y^2-1)^2\). Çember \(x^2+y^2=1\) üzerinde \(f\)?`, [r`0`], r`İçerisi sıfır.`),
+          o(r`\(f=e^{x-y}+e^{y-x}\). \(f_x=e^{x-y}-e^{y-x}=0\) ne verir?`, [r`x=y`, r`x-y=0`], r`İki üstel eşit \(\Rightarrow x-y=y-x\Rightarrow x=y\.`),
+          o(r`\(f=e^{x-y}+e^{y-x}\), \(x=y\) doğrusunda kritik. \(f_{xx}\) at \((0,0)\) işareti?`, [r`pozitif`, r`+`], r`Yerel min adayı; simetrik çukur.`),
+          o(r`\(f=x^3-3x+y^2\). Kritik noktalardan biri?`, [r`(1,0)`, r`(-1,0)`], r`\(3x^2-3=0\Rightarrow x=\pm 1\), \(2y=0\.`),
+          o(r`\(f=x^3-3x+y^2\) at \((1,0)\). Sınıf?`, [r`yerel min`, r`minimum`], r`\(f_{xx}=6x=6>0\), \(H=12>0\.`),
+          o(r`\(f=x^3-3x+y^2\) at \((-1,0)\). Sınıf?`, [r`eyer`], r`\(f_{xx}=-6\), \(H=-12<0\) bekle; aslında \(H=f_{xx}f_{yy}=(-6)(2)=-12<0\), eyer.`),
+        ],
+      },
+      {
+        id: "yerel",
+        sec: "14.1 Extreme Values",
+        title: "Yerel değilse global",
+        blurb: "Çukur, bütün bölgenin dibi olmayabilir.",
+        dayanak: r`Yerel uç, komşulukta uç demektir. Kapalı bölgede global uç için iç kritik noktalar yetmez; sınır da taranır.`,
+        questions: [
+          o(r`Yerel minimum, global minimum mudur? evet / hayır`, [r`hayır`, r`hayir`], r`Komşuluk ≠ bütün domain.`),
+          o(r`\(f=x^2+y^2\) bütün \(\mathbb R^2\)'de global min değeri?`, [r`0`], r`Orijin, başka yer pozitif.`),
+          o(r`\(f=x^3+y^3-3xy\), yerel min at \((1,1)\) değer \(-1\). \(f(2,2)\) kaç?`, [r`4`], r`\(8+8-12=4\). Yerelden büyük olabilir.`),
+          o(r`\(f=x+y\) açık düzlemde global max var mı? evet / hayır`, [r`hayır`, r`hayir`], r`İstediğin kadar büyür.`),
+          o(r`Kritik nokta yoksa açık bölgede yerel uç?`, [r`yoktur`, r`yok`], r`Gradyan şartı zorunlu.`),
+          m(r`Kapalı karede global max ararken yalnız iç kritik yeter mi?`, [r`Hayır, sınır da lazım`, r`Evet`, r`Yalnız köşeler yeter`, r`Hessian yeter`], 0, r`Uç değer teoremi iki kaynak ister.`),
+          o(r`\(f=x^2+y^2\) karesi \([0,1]\times[0,1]\). İçeride kritik var mı? evet / hayır`, [r`hayır`, r`hayir`], r`Orijin köşede, açık içte değil.`),
+          o(r`Aynı karede global max?`, [r`2`], r`Köşe \((1,1)\).`),
+          o(r`Aynı karede global min?`, [r`0`], r`Köşe \((0,0)\).`),
+          o(r`\(f=-x^2-y^2\) \(\mathbb R^2\)'de global max?`, [r`0`], r`Orijin tepe.`),
+          o(r`\(f=x^2-y^2\) \(\mathbb R^2\)'de global max var mı? evet / hayır`, [r`hayır`, r`hayir`], r`Eyer; \(x\) büyüyünce \(+\infty\).`),
+          o(r`\(f=e^{-(x^2+y^2)}\) global max değeri?`, [r`1`], r`Orijinde \(e^0=1\).`),
+          o(r`Bu fonksiyonun global min'i var mı \(\mathbb R^2\)'de? evet / hayır`, [r`hayır`, r`hayir`], r`0'a yaklaşır ama değmez.`),
+          o(r`Yerel max değeri, sınırda daha büyük değerden küçük olabilir mi? evet / hayır`, [r`evet`, r`e`], r`Yerel yalnız komşuluğa bakar.`),
+          o(r`\(f=x^3+y^3-3xy\). \(f(-1,-1)\)?`, [r`-5`], r`\(-1-1-3=-5\). Yerel min \(-1\)'den küçük.`),
+          o(r`\(f=(x-2)^2+(y-3)^2+5\). Global min değeri?`, [r`5`], r`Kareler 0 iken.`),
+          o(r`Aynı \(f\). Global min noktası?`, [r`(2,3)`, r`2,3`], r`İki kare sıfır.`),
+          m(r`14.1 bitince elinde ne vardır?`, [r`Yerel uç adayları ve sınıfları`, r`Kapalı bölge globali`, r`Lagrange sistemi`, r`Çift katlı integral`], 0, r`Global için 14.2.`),
+          o(r`\(f=xy\) \(\mathbb R^2\)'de global max var mı? evet / hayır`, [r`hayır`, r`hayir`], r`İstediğin kadar büyür.`),
+          o(r`Sınır taranmadan 'en büyük' yazılır mı? evet / hayır`, [r`hayır`, r`hayir`], r`Kapalı bölgede sınır şart.`),
+        ],
+      },
+      {
+        id: "teorem",
+        sec: "14.2 Restricted Domains",
+        title: "Kapalıda uç var",
+        blurb: "Sürekli + kapalı sınırlı = max ve min.",
+        dayanak: r`Sürekli fonksiyon, kapalı ve sınırlı kümede en büyük ve en küçük değerini alır. Adaylar: iç kritik noktalar ve sınır.`,
+        questions: [
+          o(r`Kapalı sınırlıda sürekli \(f\) neyi garantiler?`, [r`max ve min`, r`maksimum ve minimum`], r`Uç değer teoremi.`),
+          o(r`Global uç adayları nereden gelir?`, [r`ic kritik ve sinir`, r`iç kritik ve sınır`], r`İki kaynak.`),
+          o(r`Açık diskte teorem işler mi? evet / hayır`, [r`hayır`, r`hayir`], r`Açık küme kapalı değildir.`),
+          o(r`Sınırsız kapalı yarı düzlemde teorem işler mi? evet / hayır`, [r`hayır`, r`hayir`], r`Sınırlı değil.`),
+          m(r`İçeride kritik yoksa global uç?`, [r`Sınırda aranır`, r`Yoktur`, r`Orijindedir`, r`H=0 noktasındadır`], 0, r`Teorem uçların varlığını söyler; yerleri sınırda olabilir.`),
+          o(r`Sınır tararken kenar neye döner?`, [r`tek degiskenli`, r`tek değişkenli fonksiyon`], r`Parametrize et.`),
+          o(r`Karede kaç kenar ayrı bakılır?`, [r`4`], r`Dört kenar.`),
+          o(r`Köşeler kenar uçlarına dahil mi? evet / hayır`, [r`evet`, r`e`], r`Kenarın uç noktaları.`),
+          o(r`\(f\) sürekli değilse teorem garanti verir mi? evet / hayır`, [r`hayır`, r`hayir`], r`Süreklilik şart.`),
+          o(r`Kapalı disk \(x^2+y^2\le 1\) sınırlı mı? evet / hayır`, [r`evet`, r`e`], r`Yarıçap 1.`),
+          o(r`Aynı disk kapalı mı? evet / hayır`, [r`evet`, r`e`], r`Eşitlik sınırda dahil.`),
+          o(r`\(x^2+y^2<1\) kapalı mı? evet / hayır`, [r`hayır`, r`hayir`], r`Sınır yok.`),
+          o(r`İç kritik noktada \(f=3\), sınırda en büyük \(f=5\). Global max?`, [r`5`], r`Adayların en büyüğü.`),
+          o(r`İç kritik \(f=3\), sınırda en küçük \(f=1\). Global min?`, [r`1`], r`Adayların en küçüğü.`),
+          o(r`Sınır bir çemberse hangi araç doğal?`, [r`lagrange`, r`parametrize`, r`x=cost`], r`Lagrange veya \(t\) ile.`),
+          m(r`14.2'nin işi nedir?`, [r`Kapalı bölgede global max/min`, r`Yalnız eyer bulmak`, r`Zincir kuralı`, r`Çift integral`], 0, r`Restricted domain.`),
+          o(r`\(D=[0,1]\times[0,1]\). \(D\) kapalı sınırlı mı? evet / hayır`, [r`evet`, r`e`], r`Kare.`),
+          o(r`Global max değeri, iç kritik değerinden küçük olabilir mi? evet / hayır`, [r`hayır`, r`hayir`], r`Max, adayların en büyüğüdür; iç değerden küçük olamaz.`),
+          o(r`Global max iç kritikten küçük olamaz. İç \(f=7\), sınır max \(f=4\). Global max?`, [r`7`], r`İç aday kazanır.`),
+          o(r`Liste yapmadan 'büyüktür' iddiası? evet / hayır`, [r`hayır`, r`hayir`], r`Adayları yaz.`),
+        ],
+      },
+      {
+        id: "kare",
+        sec: "14.2 Restricted Domains",
+        title: "Karenin kenarları",
+        blurb: "İç kritik + dört kenar + köşeler.",
+        dayanak: r`\(D=[0,1]\times[0,1]\). İçeride \(f_x=f_y=0\). Kenarlar: \(y=0\), \(y=1\), \(x=0\), \(x=1\). Köşeleri unutma.`,
+        questions: [
+          o(r`\(f=x^2+y^2\), \(D=[0,1]\times[0,1]\). İç kritik var mı? evet / hayır`, [r`hayır`, r`hayir`], r`Orijin içte değil.`),
+          o(r`Aynı problem. \(f(1,1)\)?`, [r`2`], r`Köşe.`),
+          o(r`Aynı problem. Global max?`, [r`2`], r`Köşe \((1,1)\).`),
+          o(r`Aynı problem. Global min?`, [r`0`], r`Köşe \((0,0)\).`),
+          o(r`\(f=x+y\), aynı kare. İç kritik var mı? evet / hayır`, [r`hayır`, r`hayir`], r`\(\langle 1,1\rangle\neq 0\).`),
+          o(r`\(f=x+y\), kare. Global max?`, [r`2`], r`\((1,1)\).`),
+          o(r`\(f=x+y\), kare. Global min?`, [r`0`], r`\((0,0)\).`),
+          o(r`\(f=xy\), kare \([0,1]^2\). İç kritik?`, [r`yok`, r`hayır`, r`yoktur`], r`\(y=0,x=0\) sınırda.`),
+          o(r`\(f=xy\), kare. Global max?`, [r`1`], r`\((1,1)\).`),
+          o(r`\(f=xy\), kare. Global min?`, [r`0`], r`Eksen kenarları.`),
+          o(r`\(f=x^2+y^2\), kenar \(y=0\), \(0\le x\le 1\). \(f\) neye iner?`, [r`x^2`, r`x2`], r`\(y=0\).`),
+          o(r`Bu kenarda \(f=x^2\)'nin max'ı?`, [r`1`], r`\(x=1\).`),
+          o(r`Kenar \(x=1\), \(0\le y\le 1\), \(f=x^2+y^2\). \(f\)?`, [r`1+y^2`, r`1+y2`], r`\(x=1\).`),
+          o(r`Bu kenarda max?`, [r`2`], r`\(y=1\Rightarrow 2\).`),
+          o(r`\(f=4-x^2-y^2\), kare \([0,1]^2\). İç kritik var mı? evet / hayır`, [r`hayır`, r`hayir`], r`Orijin köşe/sınır.`),
+          o(r`\(f=4-x^2-y^2\), kare. Global max?`, [r`4`], r`\((0,0)\).`),
+          o(r`\(f=4-x^2-y^2\), kare. Global min?`, [r`2`], r`\((1,1)\Rightarrow 4-1-1=2\).`),
+          o(r`\(f=(x-0.5)^2+(y-0.5)^2\), kare. İç kritik nokta?`, [r`(0.5,0.5)`, r`(1/2,1/2)`], r`Merkez.`),
+          o(r`Bu iç kritikte \(f\)?`, [r`0`], r`İki kare sıfır.`),
+          o(r`Aynı \(f\), karede global max? (köşe)`, [r`0.5`, r`1/2`], r`Köşede \((0.5)^2+(0.5)^2=0.5\).`),
+        ],
+      },
+      {
+        id: "disk",
+        sec: "14.2 Restricted Domains",
+        title: "Diskte adaylar",
+        blurb: "İç kritik + çember sınırı.",
+        dayanak: r`\(D: x^2+y^2\le 1\). İçeride \(\nabla f=0\). Sınırda \(x^2+y^2=1\). Sınır için ya açı \(t\), ya 14.3 Lagrange.`,
+        questions: [
+          o(r`Kapalı disk \(x^2+y^2\le 1\). Sınır denklemi?`, [r`x^2+y^2=1`, r`x2+y2=1`], r`Eşitlik.`),
+          o(r`\(f=x^2+y^2\), kapalı birim disk. İç kritik?`, [r`(0,0)`, r`0,0`], r`Orijin içte.`),
+          o(r`Bu iç kritikte \(f\)?`, [r`0`], r`Min adayı.`),
+          o(r`Sınırda \(f=x^2+y^2\) kaç?`, [r`1`], r`Çemberde 1.`),
+          o(r`Diskte global min?`, [r`0`], r`Orijin.`),
+          o(r`Diskte global max?`, [r`1`], r`Bütün çember.`),
+          o(r`\(f=x+y\), disk. İç kritik var mı? evet / hayır`, [r`hayır`, r`hayir`], r`Gradyan \(\langle 1,1\rangle\).`),
+          o(r`\(f=x+y\), sınırda max için yön?`, [r`(1/sqrt2,1/sqrt2)`, r`1/sqrt(2),1/sqrt(2)`], r`\(\langle 1,1\rangle\) birimi.`),
+          o(r`Bu max değeri?`, [r`sqrt2`, r`√2`, r`sqrt(2)`], r`\(1/\sqrt 2+1/\sqrt 2=\sqrt 2\).`),
+          o(r`Aynı \(f\), diskte min değeri?`, [r`-sqrt2`, r`-√2`, r`-sqrt(2)`], r`Ters yön.`),
+          o(r`\(f=4-x^2-y^2\), disk. İç kritik \(f\)?`, [r`4`], r`Orijin.`),
+          o(r`Sınırda \(f=4-x^2-y^2\)?`, [r`3`], r`\(4-1=3\.`),
+          o(r`Diskte global max?`, [r`4`], r`İç tepe.`),
+          o(r`Diskte global min?`, [r`3`], r`Çember.`),
+          o(r`\(x=\cos t\), \(y=\sin t\). \(f=x+y\) tek değişkende?`, [r`cost+sint`, r`cos t+sin t`], r`Yerine koy.`),
+          o(r`\(\cos t+\sin t\) max'ı?`, [r`sqrt2`, r`√2`], r`\(\sqrt 2\sin(t+\pi/4)\).`),
+          m(r`İç kritik dışarıda kalırsa ne yaparsın?`, [r`Sınırı tara, içi sayma`, r`Yine iç değeri yaz`, r`H ile sınıfla`, r`Atla`], 0, r`Aday domainde olmalı.`),
+          o(r`\(f=xy\), disk. İç kritik?`, [r`(0,0)`, r`0,0`], r`\(x=y=0\).`),
+          o(r`İç kritikte \(f=xy\)?`, [r`0`], r`Orijin.`),
+          o(r`Sınırda \(xy\) max'ı (ileride Lagrange)?`, [r`1/2`, r`0.5`], r`\(x=y=1/\sqrt 2\).`),
+        ],
+      },
+      {
+        id: "neden",
+        sec: "14.3 Lagrange Multipliers",
+        title: "Neden lambda",
+        blurb: "Kısıtta teğet yönde türev sıfır.",
+        dayanak: r`\(g(x,y)=c\) üzerinde uçta, kısıta teğet yönde \(D_u f=0\). Yani \(\nabla f\) teğete diktir. \(\nabla g\) de diktir. İkisi paralel: \(\nabla f=\lambda\nabla g\).`,
+        questions: [
+          o(r`Lagrange denklemi?`, [r`grad f = lamda grad g`, r`∇f=λ∇g`, r`gradf=λgradg`], r`Paralel gradyanlar.`),
+          o(r`Yanına hangi denklem eklenir?`, [r`g=c`, r`g(x,y)=c`], r`Kısıt.`),
+          o(r`\(\lambda\) neyi ölçer kabaca?`, [r`kisit kipirdayinca f hizi`, r`oranti`, r`çarpan`], r`Çarpan; çoğu soruda nokta sorulur.`),
+          o(r`\(\nabla g=0\) olan kısıt noktasında ne yaparsın?`, [r`ayri kontrol`, r`elle aday`, r`ayrı`], r`Paralelilik bozulur.`),
+          m(r`Neden \(\nabla f\parallel\nabla g\)?`, [r`İkisi de kısıt teğetine dik`, r`Hessian sıfır`, r`f=g`, r`λ=1 zorunlu`], 0, r`Teğette \(D_u f=0\).`),
+          o(r`Tek kısıtta bilinmeyenler: \(x,y\) ve?`, [r`lamda`, r`λ`, r`lambda`], r`Üç bilinmeyen.`),
+          o(r`İki kısıt varsa kaç çarpan?`, [r`2`], r`\(\lambda\) ve \(\mu\).`),
+          o(r`\(f=x+y\), \(g=x^2+y^2\). \(\nabla f\)?`, [r`1,1`, r`<1,1>`], r`Sabit.`),
+          o(r`\(g=x^2+y^2\). \(\nabla g\)?`, [r`2x,2y`, r`<2x,2y>`], r`İki kısmi.`),
+          o(r`\(\langle 1,1\rangle=\lambda\langle 2x,2y\rangle\) ne zorlar?`, [r`x=y`, r`x=y`], r`Bileşen oranı.`),
+          o(r`Kısıt \(x^2+y^2=1\) ve \(x=y\) iken \(x\)?`, [r`1/sqrt2 veya -1/sqrt2`, r`±1/sqrt2`, r`±1/√2`], r`\(2x^2=1\).`),
+          o(r`Kapalı sınırlı kısıtta max/min nasıl seçilir?`, [r`aday f degerlerine bak`, r`f değerleri`], r`En büyük / en küçük \(f\).`),
+          o(r`\(\lambda>0\) otomatik max mı? evet / hayır`, [r`hayır`, r`hayir`], r`İşaret kuralı değil.`),
+          o(r`Lagrange, açık düzlemde kısıtsız uç yerine geçer mi? evet / hayır`, [r`hayır`, r`hayir`], r`Kısıt yoksa \(\nabla f=0\).`),
+          o(r`\(g=x+y-1\). \(\nabla g\)?`, [r`1,1`, r`<1,1>`], r`Doğru kısıtı.`),
+          m(r`Disk \(x^2+y^2\le 1\) için Lagrange nerede?`, [r`Sınır çemberinde`, r`Her iç noktada`, r`Yalnız orijinde`, r`Hiç`], 0, r`Eşitlik kısıtı sınırda.`),
+          o(r`Teğet vektör \(u\), uçta \(D_u f\)?`, [r`0`], r`Tanım.`),
+          o(r`\(D_u f=\nabla f\cdot u\). \(u\perp\nabla g\) iken \(\nabla f\cdot u=0\) ne söyler?`, [r`grad f // grad g`, r`paralel`], r`Aynı dik doğrultu.`),
+          o(r`Sistemde denklem sayısı (2 değişken, 1 kısıt)?`, [r`3`], r`İki bileşen + kısıt.`),
+          o(r`Tahta cümlesi: düzeye teğet yönde türev?`, [r`sifir`, r`0`], r`Uç şartı.`),
+        ],
+      },
+      {
+        id: "cember",
+        sec: "14.3 Lagrange Multipliers",
+        title: "Çember üstünde",
+        blurb: "Klasik \(x^2+y^2=1\) kısıtı.",
+        dayanak: r`\(x^2+y^2=1\) üzerinde \(\nabla f=\lambda\langle 2x,2y\rangle\) ve kısıt. Çöz, \(f\) değerlerini kıyasla.`,
+        questions: [
+          o(r`\(f=x+y\), \(x^2+y^2=1\). \(x\) ile \(y\) ilişkisi?`, [r`x=y`, r`x=y`], r`\(\langle 1,1\rangle=\lambda\langle 2x,2y\rangle\).`),
+          o(r`Bu kısıtta max \(f\)?`, [r`sqrt2`, r`√2`, r`sqrt(2)`], r`\(x=y=1/\sqrt 2\).`),
+          o(r`Min \(f\)?`, [r`-sqrt2`, r`-√2`, r`-sqrt(2)`], r`\(x=y=-1/\sqrt 2\).`),
+          o(r`\(f=xy\), \(x^2+y^2=1\). Max?`, [r`1/2`, r`0.5`], r`\(x=y=\pm 1/\sqrt 2\) uygun işaret.`),
+          o(r`\(f=xy\), çember. Min?`, [r`-1/2`, r`-0.5`], r`\(y=-x\).`),
+          o(r`\(f=x+2y\), çember. \(\nabla f\)?`, [r`1,2`, r`<1,2>`], r`Sabit.`),
+          o(r`Max değeri (Cauchy)?`, [r`sqrt5`, r`√5`, r`sqrt(5)`], r`\(\sqrt{1+4}=\sqrt 5\).`),
+          o(r`Min değeri?`, [r`-sqrt5`, r`-√5`, r`-sqrt(5)`], r`Eksi genlik.`),
+          o(r`\(f=x^2+y^2\), kısıt \(x^2+y^2=1\). \(f\) kaç?`, [r`1`], r`Kısıtın kendisi.`),
+          o(r`\(f=3x+4y\), birim çember. Max?`, [r`5`], r`\(\sqrt{9+16}=5\).`),
+          o(r`Max noktası yönü?`, [r`(3/5,4/5)`, r`3/5,4/5`], r`\(\langle 3,4\rangle/5\).`),
+          o(r`\(f=x^2-y^2\), çember. Max?`, [r`1`], r`\((±1,0)\).`),
+          o(r`\(f=x^2-y^2\), çember. Min?`, [r`-1`], r`\((0,±1)\).`),
+          m(r`\(f=x+y\) çemberde neden \(x=y\)?`, [r`\(\nabla f\) ile \(\nabla g\) paralel`, r`Hessian 0`, r`x+y=1`, r`λ=0`], 0, r`Bileşenler eşitlenir.`),
+          o(r`\(f=y\), çember. Max?`, [r`1`], r`\((0,1)\).`),
+          o(r`\(f=y\), çember. Min?`, [r`-1`], r`\((0,-1)\).`),
+          o(r`Kapalı diskte \(f=x+y\). İç kritik yok. Global max?`, [r`sqrt2`, r`√2`], r`Sınır Lagrange sonucu.`),
+          o(r`Kapalı diskte \(f=xy\). İç \(f(0,0)=0\). Global max?`, [r`1/2`, r`0.5`], r`Sınır \(1/2>0\).`),
+          o(r`Kapalı diskte \(f=xy\). Global min?`, [r`-1/2`, r`-0.5`], r`Sınır.`),
+          o(r`\(f=x-y\), çember. Max?`, [r`sqrt2`, r`√2`], r`Yön \(\langle 1,-1\rangle/\sqrt 2\).`),
+        ],
+      },
+      {
+        id: "dogru",
+        sec: "14.3 Lagrange Multipliers",
+        title: "Doğru ve üçlü",
+        blurb: "Doğru kısıtı ve \(x+y+z=1\).",
+        dayanak: r`Doğru sınırsız olabilir: min var max yok. \(\nabla f=\lambda\nabla g\), \(g=c\). Üç değişkende aynı fikir.`,
+        questions: [
+          o(r`\(f=x^2+y^2\), \(x+y=1\). \(\nabla f=\lambda\nabla g\) ne verir?`, [r`x=y`, r`x=y`], r`\(2x=2y\).`),
+          o(r`Kritik / Lagrange noktası?`, [r`(1/2,1/2)`, r`(0.5,0.5)`], r`\(x=y\), \(x+y=1\).`),
+          o(r`Bu noktada \(f\)?`, [r`1/2`, r`0.5`], r`İki tane \((1/2)^2\).`),
+          o(r`Bu problemde global max var mı? evet / hayır`, [r`hayır`, r`hayir`], r`Doğru sınırsız.`),
+          o(r`Noktanın geometrik anlamı?`, [r`orijine en yakin`, r`ayak`, r`projeksiyon`], r`Orijine dik ayak.`),
+          o(r`\(f=x^2+y^2+z^2\), \(x+y+z=1\). Koordinatlar?`, [r`esit`, r`eşit`, r`x=y=z`], r`\(2x=2y=2z\).`),
+          o(r`Nokta?`, [r`(1/3,1/3,1/3)`, r`1/3,1/3,1/3`], r`Toplam 1.`),
+          o(r`Min değer?`, [r`1/3`, r`0.333`], r`Üç tane \(1/9\).`),
+          o(r`\(f=xy\), \(x+y=1\). \(y=1-x\) iken \(f\)?`, [r`x(1-x)`, r`x-x^2`], r`Yerine koy.`),
+          o(r`Bu tek değişkende max?`, [r`1/4`, r`0.25`], r`\(x=1/2\).`),
+          o(r`Lagrange olmadan da olur mu bu doğru için? evet / hayır`, [r`evet`, r`e`], r`\(y=1-x\) çöz.`),
+          m(r`Kısıt çözülüp tek değişkene inince Lagrange şart mı?`, [r`Hayır, gerekmez`, r`Evet, zorunlu`, r`Yalnız H için`, r`λ yine yazılır`], 0, r`Çözülebilir kısıtta yerine koyma yeter.`),
+          o(r`\(f=x+2y+3z\), \(x^2+y^2+z^2=1\). Max?`, [r`sqrt14`, r`√14`, r`sqrt(14)`], r`Boy \(\sqrt{1+4+9}\).`),
+          o(r`\(f=(x-1)^2+(y-2)^2\), doğru \(x+y=0\). Min noktasına giden fikir?`, [r`gradyan // normal`, r`projeksiyon`, r`ayak`], r`Noktadan doğruya dik.`),
+          o(r`\(f=x^2+2y^2\), \(x+y=3\). \(2x=\lambda\), \(4y=\lambda\) ne verir?`, [r`x=2y`, r`x=2y`], r`\(\lambda\) elenir.`),
+          o(r`\(x=2y\), \(x+y=3\). Nokta?`, [r`(2,1)`, r`2,1`], r`\(2y+y=3\).`),
+          o(r`Bu noktada \(f=x^2+2y^2\)?`, [r`6`], r`\(4+2=6\).`),
+          o(r`\(f=xyz\) tipi üçlüde kısıt \(x+y+z=1\), \(x,y,z>0\). Simetri noktası?`, [r`1/3,1/3,1/3`], r`Eşit paylaşım.`),
+          o(r`Sınırsız kısıtta yalnız min çıktıysa max için ne dersin?`, [r`yoktur`, r`yok`, r`yok max`], r`Kaçar.`),
+          o(r`\(f=x^2+y^2\), \(x+y=1\). Min değeri tekrar?`, [r`1/2`, r`0.5`], r`Aynı \(1/2\).`),
+        ],
+      },
+      {
+        id: "hepsi",
+        sec: "14.3 Lagrange Multipliers",
+        title: "Hepsini birleştir",
+        blurb: "İç kritik + sınır Lagrange.",
+        dayanak: r`Kapalı bölge: içeride \(\nabla f=0\), sınırda Lagrange (veya parametre). Aday \(f\) değerlerinin en büyüğü max, en küçüğü min.`,
+        questions: [
+          o(r`Kapalı diskte yöntem sırası?`, [r`ic sonra sinir`, r`iç kritik sonra sınır`], r`İki kova.`),
+          o(r`\(f=x^2+y^2\), disk. Aday değerler?`, [r`0 ve 1`, r`0,1`], r`İç 0, sınır 1.`),
+          o(r`\(f=4-x^2-y^2\), disk. Max / min?`, [r`4 ve 3`, r`max 4 min 3`], r`İç 4, sınır 3.`),
+          o(r`\(f=x+y\), disk. Max / min?`, [r`sqrt2 ve -sqrt2`, r`√2 ve -√2`], r`Sınır.`),
+          o(r`\(f=xy\), disk. Max / min?`, [r`1/2 ve -1/2`, r`0.5 ve -0.5`], r`Sınır ±1/2, iç 0.`),
+          o(r`Kare \([0,1]^2\), \(f=x+y\). Max / min?`, [r`2 ve 0`, r`2,0`], r`Köşeler.`),
+          o(r`Kare, \(f=x^2+y^2\). Max / min?`, [r`2 ve 0`, r`2,0`], r`Köşeler.`),
+          o(r`Yarım disk \(x^2+y^2\le 1\), \(y\ge 0\). Sınır parçaları?`, [r`cember yay ve cap`, r`yay ve çap`], r`Üst yay + çap.`),
+          o(r`\(f=y\), kapalı birim disk. Max?`, [r`1`], r`\((0,1)\).`),
+          o(r`\(f=y\), disk. Min?`, [r`-1`], r`\((0,-1)\).`),
+          m(r`İç eyer noktası global max olabilir mi?`, [r`Genelde hayır, yine de değeri kıyasla`, r`Evet hep`, r`Asla aday değil`, r`Yalnız λ>0 ise`], 0, r`Eyer yerel uç değil ama değer tablosunda görünebilir; genelde max/min vermez.`),
+          o(r`\(f=x^2-y^2\), disk. Max?`, [r`1`], r`\((±1,0)\).`),
+          o(r`\(f=x^2-y^2\), disk. Min?`, [r`-1`], r`\((0,±1)\).`),
+          o(r`İç kritik domain dışıysa?`, [r`atma`, r`sayma`, r`elene`], r`Aday değil.`),
+          o(r`Sınırda \(\nabla g=0\) noktası çıktıysa?`, [r`elle ekle`, r`ayri kontrol`], r`Lagrange kör noktası.`),
+          o(r`\(f=(x-2)^2+(y-0)^2\), disk \(x^2+y^2\le 1\). İç kritik var mı? evet / hayır`, [r`hayır`, r`hayir`], r`\((2,0)\) dışarıda.`),
+          o(r`Bu problemde min sınırda hangi fikir?`, [r`merkeze en yakin sinir`, r`radyal`, r`(1,0)`], r`\((1,0)\)'a inen ışın.`),
+          o(r`Min değeri kabaca?`, [r`1`], r`\((1-2)^2=1\).`),
+          o(r`Max, en uzak sınır noktası?`, [r`(-1,0)`, r`-1,0`], r`\((-1-2)^2=9\).`),
+          o(r`14.1+14.2+14.3 bitince elinde ne var?`, [r`yerel sinif ve kapali global ve kisit`, r`tepe ve bolge ve lagrange`], r`Üç katman.`),
+        ],
+      }
+    ];
+
+    const SOZLUK = r`\(H=f_{xx}f_{yy}-(f_{xy})^2\). \(H>0\), \(f_{xx}>0\): yerel min. \(H>0\), \(f_{xx}<0\): yerel max. \(H<0\): eyer. \(H=0\): test susar. Lagrange: \(\nabla f=\lambda\nabla g\) ve \(g=c\).`;
+    function sozlukGoster(q) {
+      const t = q.q + " " + (q.choices || []).join(" ");
+      return /H\b|Hessian|\\nabla|\\lambda|lambda|lamda|kritik|gradyan|f_\{?xx/i.test(t);
+    }
+    const dersler = {
+      kritik: r`Tek değişkende \(f'=0\) diyordun. İki değişkende her iki yönde yokuş sıfır olmalı. Yani \(f_x=0\) ve \(f_y=0\), ya da kısaca \(\nabla f=\mathbf 0\). Bu şart aday listesini verir; tepe mi çukur mu eyer mi, onu sonra Hessian söyler.`,
+      bul: r`Önce iki kısmi türevi yaz. Sonra ikisini birden 0 yap. Bazen birinden \(y=x^2\) gibi ilişki çıkar; onu ötekine koy. Gerçel olmayan kökleri at. Noktaları listele; sınıfı henüz sorma.`,
+      hessian: r`Kritik noktayı buldun. Şimdi ikinci türevlere bak. \(H=f_{xx}f_{yy}-(f_{xy})^2\) bir sayıdır, noktada hesaplanır. Pozitif \(H\) iki yönde aynı tipi söyler; işareti \(f_{xx}\) seçer. Negatif \(H\) eyer demektir: bir yönde tepe, bir yönde çukur. \(H=0\) ise bu test karar vermez.`,
+      sinif: r`Tam paket: \(f_x=f_y=0\) çözülür, ikinci türevler yazılır, \(H\) noktada sayıya çevrilir, kural okunur. Değer istersen \(f\)'yi o noktada hesapla. Unutma: yerel minimum, bütün düzlemdeki en küçük değer demek değildir.`,
+      yerel: r`14.1 yereli anlatır. 14.2 globale geçer. Bu adım köprüdür: yerel min buldun diye kâğıda 'en küçük' yazma. Açık düzlemde bazen global de odur; kapalı kutuda sınır daha küçük veya daha büyük olabilir.`,
+      teorem: r`Açık düzlemde global uç olmayabilirdi. Kutuyu kapatınca teorem devreye girer: sürekli \(f\), kapalı sınırlı \(D\) üzerinde max ve min vardır. Onları bulmak için iki liste yaparsın: \(D\)'nin içindeki kritik noktalar, ve sınırdaki uçlar. İkisinin \(f\) değerlerini kıyaslarsın.`,
+      kare: r`Kare en temiz 14.2 örneğidir. Önce açık içte kritik ara. Yoksa yalnız sınıra geç. Her kenarda \(f\) tek değişkenli olur: örneğin \(y=0\) iken \(f(x,0)\), \(0\le x\le 1\). Bu dilimin max/min'i uçlarda veya \(f'=0\)'da. Dört kenarı bitir, bütün aday değerlerini kıyasla.`,
+      disk: r`Kapalı diskte iç ve sınır ayrılır. İç: \(x^2+y^2<1\) iken kritik. Sınır çemberdir. Çemberi \(x=\cos t\), \(y=\sin t\) ile tek değişkene indirebilirsin; ya da bir sonraki adımlardaki Lagrange'ı kullanırsın. İç değerlerle sınır değerlerini kıyaslamayı unutma.`,
+      neden: r`Kısıt bir düzey eğrisidir. O eğri üzerinde yürürken \(f\) uç değerdeyse hızın teğet bileşeni 0'dır. Bölüm 13: teğet \(\nabla f\)'ye dik. Aynı teğet \(\nabla g\)'ye de dik. İki normal aynı doğrultudadır. \(\lambda\) sadece orantı sabitidir. Yanına bir de \(g=c\) yazarsın.`,
+      cember: r`En sık kısıt birim çemberdir. \(\nabla g=\langle 2x,2y\rangle\). \(f=x+y\) ise \(x=y\) çıkar. \(f=xy\) ise \(x=\pm y\) çıkar. Noktaları kısıta koy, \(f\)'leri sırala. Disk sorusunda bu sınır adaylarıdır; iç kritik ayrıca bakılır.`,
+      dogru: r`\(f=x^2+y^2\), \(x+y=1\): gradyanlar \(\langle 2x,2y\rangle=\lambda\langle 1,1\rangle\) der ki \(x=y\), kısıttan \(1/2\). Bu orijine en yakın nokta. Doğru sınırsız olduğu için maksimum yoktur. Üç boyutta \(x+y+z=1\) üzerinde \(x^2+y^2+z^2\) aynı hikâye: koordinatlar eşit.`,
+      hepsi: r`Son paket. Disk, kare, yarım disk: önce iç. Sonra sınır. Sınır çemberse Lagrange veya \(t\). Sınır doğru parçasıysa tek değişken. Bütün adayları bir tabloya yaz, global sonucu seç. Yerel sınıflama ile global kıyası karıştırma.`
+    };
+    const ipucu = {};
+    const cozum = {};
+    ipucu.kritik = [
+      r`Yokuş yok = iki kısmi birden 0.`,
+      r`Gradyan \(\langle f_x,f_y\rangle\).`,
+      r`\(y\)'yi sayı tut.`,
+      r`\(x\)'i sayı tut.`,
+      r`İkisi birden 0 olabiliyor mu?`,
+      r`\(y^2\) sabit.`,
+      r`\(x^2\) sabit.`,
+      r`İki denklemi birlikte çöz.`,
+      r`\(2x\) artı sabit 2.`,
+      r`\(2x+2=0\) ve \(2y=0\).`,
+      r`Eksi işaretini unutma.`,
+      r`İki kısmiyi 0 yap.`,
+      r`\(y\) çarpan.`,
+      r`\(y=0\) ve \(x=0\).`,
+      r`Eyer de kritik noktadır.`,
+      r`\(x^3\) ve \(-3xy\).`,
+      r`\(y^3\) ve \(-3xy\).`,
+      r`Yokuş varsa tepe durmaz.`,
+      r`Her kare ayrı sıfırlanır.`,
+      r`Sıfır vektör.`,
+    ];
+    ipucu.bul = [
+      r`\(x^2\) ve \(-4x\).`,
+      r`\(2x-4=0\), \(2y+6=0\).`,
+      r`\(-xy\) teriminde \(y\) sabit.`,
+      r`\(-xy\) teriminde \(x\) sabit.`,
+      r`\(y=2x\) ve \(x=2y\).`,
+      r`\(3x^2=3y\).`,
+      r`\(y=x^2\)'yi \(3y^2=3x\) içine koy.`,
+      r`\(x(1-x^3)=0\).`,
+      r`Her \(x\) için \(y=x^2\).`,
+      r`Üstel hiç sıfır olmaz; sıfırlayan \(x\)'tir.`,
+      r`\(-2x\) ve \(-2y\) sıfır.`,
+      r`\(4x^3=0\).`,
+      r`Çarpımın bir çarpanı 0 yeter.`,
+      r`Orijin \(x>0\)'da değil.`,
+      r`Gradyan yoksa klasik kritik tanımı işlemez.`,
+      r`\(1/x\) türev \(-1/x^2\).`,
+      r`\(y=1/x^2\) iken \(x=1/y^2=x^4\).`,
+      r`\(y=1/1^2\).`,
+      r`\(\cos x=0\) ve \(\cos y=0\).`,
+      r`\(\cos x=0\Rightarrow x=\pi/2\).`,
+    ];
+    ipucu.hessian = [
+      r`İki düz ikinci, eksi karışığın karesi.`,
+      r`Pozitif \(H\), pozitif \(f_{xx}\).`,
+      r`Pozitif \(H\), negatif \(f_{xx}\).`,
+      r`Negatif \(H\).`,
+      r`Sıfır \(H\).`,
+      r`\(2x\) bir kez daha.`,
+      r`\(2x\)'te \(y\) var mı?`,
+      r`\(2\cdot 2-0\).`,
+      r`\(H>0\) ve \(f_{xx}>0\).`,
+      r`\(f_y=-2y\).`,
+      r`\(2\cdot(-2)\).`,
+      r`\(H<0\).`,
+      r`\(f_x=-2x\).`,
+      r`\(H>0\), \(f_{xx}<0\).`,
+      r`\(3x^2\)'nin türevi.`,
+      r`\(-3y\)'nin \(y\) türevi.`,
+      r`\(f_{xx}=0\), \(f_{yy}=0\), \(f_{xy}=-3\).`,
+      r`\(f_{xx}=6\), \(f_{yy}=6\), \(f_{xy}=-3\).`,
+      r`\(H\) tip birliğini, \(f_{xx}\) yönü söyler.`,
+      r`\(f_x=4x^3\), \(f_{xx}=12x^2\), orijinde 0.`,
+    ];
+    ipucu.sinif = [
+      r`\(H\) ve \(f_{xx}\).`,
+      r`İki kare.`,
+      r`Eksi kareler.`,
+      r`\(H<0\).`,
+      r`Tam kareye tamamla.`,
+      r`\(f_{xx}=2>0\).`,
+      r`\(H=-9\).`,
+      r`\(H=27\), \(f_{xx}=6\).`,
+      r`\(1+1-3\).`,
+      r`\(4-0-0\).`,
+      r`\(f_x=y\), \(f_y=x\), karışık 1.`,
+      r`Negatif \(H\).`,
+      r`Çukur ≠ bütün dünyanın dibi.`,
+      r`\(f\) hiç negatif olmaz.`,
+      r`\((\,\cdot\,-1)^2\).`,
+      r`Üsteller eşitlensin.`,
+      r`İkinci türev testi veya simetri.`,
+      r`\(f_x=3x^2-3\).`,
+      r`\(x=1\)'de \(f_{xx}>0\).`,
+      r`\(x=-1\)'de \(H<0\).`,
+    ];
+    ipucu.yerel = [
+      r`Komşuluk kelimesine bak.`,
+      r`Kareler toplamı.`,
+      r`\(2^3+2^3-3\cdot 2\cdot 2\).`,
+      r`Doğrusal, sınırsız.`,
+      r`Zorunlu şart.`,
+      r`İç + sınır.`,
+      r`Orijin kenarda mı içte mi?`,
+      r`En uzak köşe.`,
+      r`En yakın köşe.`,
+      r`Eksi kareler.`,
+      r`Eyer \(\pm\infty\).`,
+      r`\(e^0\).`,
+      r`Üstel pozitif, 0 limit.`,
+      r`Yerel tanımı.`,
+      r`\((-1)^3+(-1)^3-3(-1)(-1)\).`,
+      r`Sabit + kareler.`,
+      r`Kareleri sıfırla.`,
+      r`Sonraki bölüm sınır.`,
+      r`Hiperbol.`,
+      r`Uç değer teoremi.`,
+    ];
+    ipucu.teorem = [
+      r`Uç değer teoremi.`,
+      r`İki kova.`,
+      r`Kapalılık.`,
+      r`Sınırlılık.`,
+      r`Teorem var der, yer sınır olabilir.`,
+      r`MATH 119 ucu.`,
+      r`Kare geometrisi.`,
+      r`Segment uçları.`,
+      r`Hipotez.`,
+      r`Yarıçap sonlu.`,
+      r`\(\le\).`,
+      r`\(<\).`,
+      r`Kıyasla.`,
+      r`Kıyasla.`,
+      r`14.3 veya açı.`,
+      r`Bölüm başlığı.`,
+      r`Kapalı kutu.`,
+      r`Max tanımı.`,
+      r`En büyük aday.`,
+      r`Yöntem.`,
+    ];
+    ipucu.kare = [
+      r`Orijin nerede?`,
+      r`\(1+1\).`,
+      r`En uzak köşe.`,
+      r`En yakın köşe.`,
+      r`Gradyan sabit.`,
+      r`\(x\) ve \(y\) max.`,
+      r`\(x\) ve \(y\) min.`,
+      r`\(x=y=0\) sınır.`,
+      r`Pozitif çarpım.`,
+      r`Kenarda 0.`,
+      r`\(y\)'yi sil.`,
+      r`\([0,1]\)'de \(x^2\).`,
+      r`\(x=1\) koy.`,
+      r`\(y=1\).`,
+      r`Kritik orijin.`,
+      r`Eksi kareler en küçük orijinde.`,
+      r`En büyük kare toplamı.`,
+      r`Merkez.`,
+      r`Tam isabet.`,
+      r`Köşe uzaklığı karesi.`,
+    ];
+    ipucu.disk = [
+      r`Eşitlik.`,
+      r`\(\nabla f=0\).`,
+      r`Kareler.`,
+      r`Çember kimliği.`,
+      r`İç aday.`,
+      r`Sınır adayı.`,
+      r`Sabit gradyan.`,
+      r`Gradyan yönü.`,
+      r`Birim noktada nokta çarpım.`,
+      r`Eksi yön.`,
+      r`Orijin.`,
+      r`\(4-1\).`,
+      r`İç > sınır.`,
+      r`Sınır düz.`,
+      r`Parametre.`,
+      r`Genlik \(\sqrt 2\).`,
+      r`Domain filtresi.`,
+      r`\(y=0,x=0\).`,
+      r`Çarpım.`,
+      r`\(2xy\le x^2+y^2=1\).`,
+    ];
+    ipucu.neden = [
+      r`Paralel normal.`,
+      r`Kısıtı unutma.`,
+      r`Orantı.`,
+      r`Sıfır normale bölünmez.`,
+      r`İki diklik.`,
+      r`\(\lambda\) da bilinmeyen.`,
+      r`Her kısıta bir.`,
+      r`Kısmi türevler.`,
+      r`\(2x,2y\).`,
+      r`\(\lambda 2x=1=\lambda 2y\).`,
+      r`\(2x^2=1\).`,
+      r`Kıyas.`,
+      r`λ işareti yetmez.`,
+      r`Kısıtsız ≠ Lagrange.`,
+      r`Doğrunun normali.`,
+      r`\(\le\) içi ayrı, \(=\) Lagrange.`,
+      r`Uç tanımı.`,
+      r`Ortak dik.`,
+      r`Say.`,
+      r`Bölüm 13.`,
+    ];
+    ipucu.cember = [
+      r`Paralel.`,
+      r`Pozitif köşe.`,
+      r`Negatif köşe.`,
+      r`\(x=y\).`,
+      r`\(x=-y\).`,
+      r`Kısmi.`,
+      r`Boy \(\lvert\nabla f\rvert\).`,
+      r`Eksi.`,
+      r`Kısıt.`,
+      r`3-4-5.`,
+      r`Birim.`,
+      r`\(x^2=1-y^2\).`,
+      r`\(y=\pm 1\).`,
+      r`\(\lambda 2x=1=\lambda 2y\).`,
+      r`Kuzey kutbu.`,
+      r`Güney.`,
+      r`İç yok, sınır kazanır.`,
+      r`Sınır > iç.`,
+      r`Sınır negatif.`,
+      r`\(\langle 1,-1\rangle\).`,
+    ];
+    ipucu.dogru = [
+      r`\(2x=\lambda=2y\).`,
+      r`Toplam 1.`,
+      r`İki kare.`,
+      r`Sınırsız doğru.`,
+      r`Geometri.`,
+      r`\(2x=2y=2z\).`,
+      r`Üçe böl.`,
+      r`\(3\cdot(1/9)\).`,
+      r`Yerine koy.`,
+      r`Parabol tepe.`,
+      r`Çözülebilir kısıt.`,
+      r`İki yol.`,
+      r`Cauchy / boy.`,
+      r`Dik ayak.`,
+      r`\(\lambda\) iptal.`,
+      r`\(3y=3\).`,
+      r`Sayıları koy.`,
+      r`Simetri.`,
+      r`\(+\infty\).`,
+      r`Tekrar.`,
+    ];
+    ipucu.hepsi = [
+      r`İki aşama.`,
+      r`Orijin ve çember.`,
+      r`Tepe ve çember.`,
+      r`Lagrange sonuçları.`,
+      r`±1/2.`,
+      r`Köşe aritmetiği.`,
+      r`Köşeler.`,
+      r`İki tip sınır.`,
+      r`Kuzey.`,
+      r`Güney.`,
+      r`Tanım ayrımı.`,
+      r`Doğu-batı.`,
+      r`Kuzey-güney.`,
+      r`Domain filtresi.`,
+      r`Kör nokta.`,
+      r`\((2,0)\) diskte mi?`,
+      r`Merkeze doğru.`,
+      r`\(1\) birim yakın.`,
+      r`Ters uç.`,
+      r`Üç bölüm.`,
+    ];
+    cozum.kritik = [
+      r`Yerel uçta her yönde yokuş 0'dır. Yani \(f_x=0\) ve \(f_y=0\). Bu, kritik nokta tanımıdır.`,
+      r`\(\nabla f=\langle f_x,f_y\rangle=\mathbf 0\) demek iki bileşenin de 0 olmasıdır. Aynı şart.`,
+      r`\(f=x+y\). \(y\) sabit sayılır, \(x\)'in türevi 1. Cevap 1.`,
+      r`\(x\) sabit, \(y\)'nin türevi 1.`,
+      r`\(\nabla f=\langle 1,1\rangle\) hiçbir yerde sıfır olmaz. Kritik nokta yok.`,
+      r`\(y^2\) sabit. \(x^2\) türev \(2x\).`,
+      r`\(x^2\) sabit. \(y^2\) türev \(2y\).`,
+      r`\(2x=0\Rightarrow x=0\), \(2y=0\Rightarrow y=0\). Tek nokta \((0,0)\).`,
+      r`\(x^2\) türev \(2x\), \(+2x\) türev \(+2\). Toplam \(2x+2\).`,
+      r`\(2x+2=0\Rightarrow x=-1\). \(2y=0\Rightarrow y=0\). Nokta \((-1,0)\).`,
+      r`\(-x^2\)'nin \(x\) türevi \(-2x\).`,
+      r`\(-2x=0\), \(-2y=0\). Orijin.`,
+      r`\(y\) sabit çarpan kalır. \(f_x=y\).`,
+      r`\(f_x=y=0\), \(f_y=x=0\). Yalnız \((0,0)\).`,
+      r`Kritik nokta adaydır. Hessian \(H<0\) ise eyer çıkar; uç değildir.`,
+      r`\(x^3\to 3x^2\). \(-3xy\) içinde \(y\) sabit, türev \(-3y\). Sonuç \(3x^2-3y\).`,
+      r`\(y^3\to 3y^2\). \(-3xy\) içinde \(x\) sabit, türev \(-3x\).`,
+      r`Yerel uçta gradyan zorunlu sıfırdır. Hiç sıfır yoksa açık bölgede yerel uç yoktur.`,
+      r`\((x-1)^2\) sıfır \(\Rightarrow x=1\). \((y+2)^2\) sıfır \(\Rightarrow y=-2\).`,
+      r`Sıfır vektörün boyu 0'dır. \(\lvert\nabla f\rvert=0\).`,
+    ];
+    cozum.bul = [
+      r`\(x^2\to 2x\), \(-4x\to -4\). \(f_x=2x-4\).`,
+      r`\(2x-4=0\Rightarrow x=2\). \(2y+6=0\Rightarrow y=-3\). Nokta \((2,-3)\).`,
+      r`\(x^2\to 2x\). \(-xy\)'de \(y\) sabit, türev \(-y\). \(f_x=2x-y\).`,
+      r`\(-xy\)'de \(x\) sabit, türev \(-x\). \(y^2\to 2y\). \(f_y=-x+2y\).`,
+      r`\(2x-y=0\), \(-x+2y=0\). Birinciden \(y=2x\), ikincide \(-x+4x=0\Rightarrow x=0\), \(y=0\).`,
+      r`\(3x^2-3y=0\Rightarrow y=x^2\).`,
+      r`\(3y^2-3x=0\Rightarrow x=y^2\). \(y=x^2\) iken \(x=(x^2)^2=x^4\).`,
+      r`\(x^4-x=x(x^3-1)=0\). Gerçel: \(x=0\) veya \(x=1\).`,
+      r`\(x=0\Rightarrow y=0\). \(x=1\Rightarrow y=1\). Noktalar \((0,0)\) ve \((1,1)\).`,
+      r`Zincir kuralı: dış türev \(e^{\ldots}\), içteki \(x^2+y^2\)'nin \(x\) türevi \(2x\), eksi işaretinden \(-2x e^{\ldots}\).`,
+      r`Üstel pozitif. \(-2x=0\) ve \(-2y=0\). Orijin.`,
+      r`\(4x^3=0\Rightarrow x=0\), \(4y^3=0\Rightarrow y=0\).`,
+      r`\(4x(x^2+y^2-1)=0\). Ya \(x=0\) ya çember. İkisi de \(f_x=0\) ailesidir; \(f_y\) ile kesişim ayrıca bakılır. Evet, aday kaynağıdır.`,
+      r`Tek kritik \((0,0)\) yarı düzlemde yok. Domain içinde kritik yok.`,
+      r`Kısmi türev yoksa \(\nabla f=\mathbf 0\) diyemezsin. O nokta ayrı kontrol edilir.`,
+      r`\(xy\to y\). \(x^{-1}\to -x^{-2}\). \(f_x=y-1/x^2\).`,
+      r`\(y=1/x^2\) ve \(x=1/y^2\Rightarrow x=x^4\). \(x\neq 0\) için \(x^3=1\Rightarrow x=1\).`,
+      r`\(y=1/1^2=1\). Nokta \((1,1)\).`,
+      r`\(f_x=\cos x=0\) ve \(f_y=\cos y=0\). Bir çözüm \((\pi/2,\pi/2)\).`,
+      r`\(\cos x=0\Rightarrow x=\pi/2+k\pi\). Bir cevap \(\pi/2\).`,
+    ];
+    cozum.hessian = [
+      r`Tanım: \(H=f_{xx}f_{yy}-(f_{xy})^2\). Noktada sayıya çevirirsin.`,
+      r`\(H>0\) iki yönde aynı eğrilik. \(f_{xx}>0\) çukur, yani yerel minimum.`,
+      r`\(H>0\) ve \(f_{xx}<0\) tepe, yerel maksimum.`,
+      r`\(H<0\) eyer: bir kesitte tepe, ötekinde çukur.`,
+      r`\(H=0\) iken ikinci türev testi susar. Başka bakış gerekir.`,
+      r`\(f_x=2x\), bir daha türev \(f_{xx}=2\).`,
+      r`\(f_x=2x\) \(y\) içermez. \(f_{xy}=0\).`,
+      r`\(H=2\cdot 2-0^2=4\).`,
+      r`\(H=4>0\) ve \(f_{xx}=2>0\): yerel minimum. Değer 0, çevresi pozitif.`,
+      r`\(f_y=-2y\), \(f_{yy}=-2\).`,
+      r`\(f_{xx}=2\), \(f_{yy}=-2\), \(f_{xy}=0\). \(H=-4\).`,
+      r`\(H=-4<0\): eyer. \(x\) ekseninde çukur, \(y\) ekseninde tepe gibi.`,
+      r`\(f_x=-2x\Rightarrow f_{xx}=-2\).`,
+      r`\(H=(-2)(-2)-0=4>0\), \(f_{xx}<0\): yerel maksimum.`,
+      r`\(f_x=3x^2-3y\). \(x\)'e göre yine: \(6x\).`,
+      r`\(f_x=3x^2-3y\). \(y\)'ye göre: \(-3\). Yani \(f_{xy}=-3\).`,
+      r`Orijinde \(f_{xx}=0\), \(f_{yy}=0\), \(f_{xy}=-3\). \(H=-9\).`,
+      r`\((1,1)\)'de \(f_{xx}=6\), \(f_{yy}=6\). \(H=36-9=27\).`,
+      r`\(H>0\) yalnız 'yerel uç var' der. Tepe mi çukur mu için \(f_{xx}\) (veya \(f_{yy}\)) gerekir.`,
+      r`Orijinde ikinci türevler 0, \(H=0\). Test susar; \(f\ge 0\) olduğu için yine min olduğu görülür.`,
+    ];
+    cozum.sinif = [
+      r`\(H=4>0\), \(f_{xx}=2>0\): yerel minimum.`,
+      r`\(f(0,0)=0\).`,
+      r`\(H=4>0\), \(f_{xx}=-2<0\): yerel maksimum.`,
+      r`\(H=-4<0\): eyer.`,
+      r`\(f(-1,0)=1+0-2= -1\). Ya da \((x+1)^2+y^2-1\).`,
+      r`Tam kare \((x+1)^2+y^2-1\ge -1\). Yerel (ve global) min.`,
+      r`\(H=-9<0\): eyer.`,
+      r`\(H=27>0\), \(f_{xx}=6>0\): yerel minimum.`,
+      r`\(f(1,1)=1+1-3=-1\).`,
+      r`\(f(0,0)=4\).`,
+      r`\(f_{xx}=0\), \(f_{yy}=0\), \(f_{xy}=1\). \(H=-1\).`,
+      r`\(H=-1<0\): eyer. \(y=x\) üzerinde pozitif, \(y=-x\) üzerinde negatif.`,
+      r`Yerel min yalnız komşulukta en küçük demektir. Uzakta daha küçük değer olabilir.`,
+      r`\(H=0\) susar ama \(x^4+y^4\ge 0\) ve yalnız orijinde 0. Yerel (global) min.`,
+      r`Çemberde \(x^2+y^2-1=0\), kare 0. \(f=0\).`,
+      r`\(e^{x-y}=e^{y-x}\Rightarrow x-y=y-x\Rightarrow x=y\).`,
+      r`Doğru üzerinde ikinci türev pozitif çıkar; yerel min.`,
+      r`\(3x^2-3=0\Rightarrow x=\pm 1\), \(y=0\). Biri \((1,0)\).`,
+      r`\(f_{xx}=6x\), \((1,0)\)'da 6. \(f_{yy}=2\). \(H=12>0\): yerel min.`,
+      r`\((-1,0)\)'da \(f_{xx}=-6\), \(H=-12<0\): eyer.`,
+    ];
+    cozum.yerel = [
+      r`Yerel, küçük bir top içinde en küçük demektir. Domain'in tümünde en küçük olmak zorunda değildir.`,
+      r`\(x^2+y^2\ge 0\), eşitlik yalnız orijinde. Global min 0.`,
+      r`\(f(2,2)=8+8-12=4\). Yerel min \(-1\), uzakta 4 daha büyük; sorun değil.`,
+      r`\(x+y\) istediğin kadar büyür. Global max yok.`,
+      r`Yerel uçta \(\nabla f=\mathbf 0\) zorunlu. Yoksa yerel uç yoktur.`,
+      r`Kapalı sınırlıda global uç vardır ama adaylar iç kritik + sınırdır.`,
+      r`\(\nabla f=0\) yalnız \((0,0)\). Bu nokta karenin köşesi, açık içte değil.`,
+      r`Köşelerde 0,1,1,2. Max 2.`,
+      r`Min 0, köşe \((0,0)\).`,
+      r`\(-x^2-y^2\le 0\), eşitlik orijinde. Global max 0.`,
+      r`\(x\) büyüyünce \(+\infty\), \(y\) büyüyünce \(-\infty\). Global uç yok.`,
+      r`\(e^{-(x^2+y^2)}\le 1\), eşitlik orijinde.`,
+      r`Fonksiyon hep pozitif, infimum 0 ama hiçbir noktada 0 olmaz. Global min yok.`,
+      r`Evet. Yerel max komşulukta en büyük olabilir; sınırda daha büyük değer çıkabilir.`,
+      r`\(f(-1,-1)=-1-1-3= -5\). Yerel min \(-1\)'den küçük; global değil.`,
+      r`Kareler \(\ge 0\), min 5.`,
+      r`\((x-2)^2=(y-3)^2=0\Rightarrow (2,3)\).`,
+      r`14.1 yereli bitirir. Kapalı bölge globali 14.2, kısıt 14.3.`,
+      r`\(xy\) hem \(+\infty\) hem \(-\infty\)'a kaçar.`,
+      r`Hayır. Kapalı bölgede sınır adayları yazılmadan global iddia edilmez.`,
+    ];
+    cozum.teorem = [
+      r`Sürekli + kapalı + sınırlı \(\Rightarrow\) max ve min alınır.`,
+      r`İçerideki kritik noktalar ve sınır üzerindeki uçlar. İkisinin değerleri kıyaslanır.`,
+      r`Açık disk kapalı değildir. Teorem uygulanmaz; max alınmayabilir.`,
+      r`Kapalı olsa bile sınırsızsa teorem yok. \(f\) kaçabilir.`,
+      r`İçeride kritik olmasa da sınırda uç vardır. Orayı tara.`,
+      r`Kenarı \(x=g(t)\) veya \(y=\)sabit ile tek değişkene indir.`,
+      r`Dört kenar: alt, üst, sol, sağ. Her biri ayrı.`,
+      r`Evet. Köşe, iki kenarın ortak ucudur; listede görünür.`,
+      r`Süreklilik hipotezi kalkınca garanti kalkar.`,
+      r`Disk yarıçap 1 ile sınırlıdır.`,
+      r`\(x^2+y^2\le 1\) sınır çemberini içerir: kapalı.`,
+      r`Açık disk sınırını içermez: kapalı değil.`,
+      r`Adaylar 3 ve 5. En büyük 5 global max.`,
+      r`Adaylar 3 ve 1. En küçük 1 global min.`,
+      r`Çember kısıtı Lagrange'a veya \(x=\cos t,y=\sin t\) parametrizasyonuna uyar.`,
+      r`14.2 kapalı/kısıtlı domainde global uç arar.`,
+      r`Kapalı birim kare hem kapalı hem sınırlıdır.`,
+      r`Global max adayların maksimumudur; iç değerden küçük seçilemez.`,
+      r`Adaylar 7 ve 4. Max 7.`,
+      r`Hayır. Aday listesi olmadan global iddia edilmez.`,
+    ];
+    cozum.kare = [
+      r`Kritik yalnız \((0,0)\). Açık içte değil. İç kritik yok.`,
+      r`\(f(1,1)=1+1=2\).`,
+      r`Köşe değerleri 0,1,1,2. Max 2.`,
+      r`Min 0.`,
+      r`\(\nabla f=\langle 1,1\rangle\) sıfır olmaz. İç kritik yok.`,
+      r`Max, \(x\) ve \(y\) en büyükken: \((1,1)\), değer 2.`,
+      r`Min \((0,0)\), değer 0.`,
+      r`\(f_x=y=0\), \(f_y=x=0\) orijini verir; sınırda. İç kritik yok.`,
+      r`Karede \(xy\ge 0\), max \((1,1)\)'de 1.`,
+      r`Kenarlarda \(x=0\) veya \(y=0\) iken \(f=0\). Min 0.`,
+      r`\(y=0\Rightarrow f=x^2\).`,
+      r`\(0\le x\le 1\) iken \(x^2\) max 1.`,
+      r`\(x=1\Rightarrow f=1+y^2\).`,
+      r`\(1+y^2\) max \(y=1\) iken 2.`,
+      r`Kritik \((0,0)\) karenin köşesi, açık iç değil.`,
+      r`\(4-x^2-y^2\) karede en büyük orijinde: 4.`,
+      r`En küçük \((1,1)\)'de: \(4-1-1=2\).`,
+      r`\(\nabla f=\langle 2(x-0.5),2(y-0.5)\rangle=0\Rightarrow (0.5,0.5)\), içte.`,
+      r`\(f(0.5,0.5)=0\). Bu aynı zamanda global min.`,
+      r`Köşede \((0-0.5)^2+(0-0.5)^2=0.5\). Max 0.5.`,
+    ];
+    cozum.disk = [
+      r`Kapalı diskte sınır \(x^2+y^2=1\) çemberidir.`,
+      r`\(\nabla f=\langle 2x,2y\rangle=0\Rightarrow (0,0)\), disk içinde.`,
+      r`\(f(0,0)=0\).`,
+      r`Çemberde \(x^2+y^2=1\), yani \(f=1\).`,
+      r`Adaylar 0 ve 1. Min 0.`,
+      r`Max 1, bütün sınırda.`,
+      r`\(\langle 1,1\rangle\) sıfır olmaz. İç kritik yok. Uçlar sınırda.`,
+      r`Max, gradyan yönünde: \(\langle 1,1\rangle/\sqrt 2\).`,
+      r`Değer \(\sqrt 2\).`,
+      r`Min \(-\sqrt 2\), ters birim vektörde.`,
+      r`Kritik orijin, \(f=4\).`,
+      r`Çemberde \(4-1=3\).`,
+      r`Adaylar 4 ve 3. Max 4.`,
+      r`Min 3.`,
+      r`\(f(\cos t,\sin t)=\cos t+\sin t\).`,
+      r`\(\cos t+\sin t=\sqrt 2\sin(t+\pi/4)\), max \(\sqrt 2\).`,
+      r`Kritik nokta domain dışındaysa aday değildir. Sınırı tara.`,
+      r`\(f_x=y\), \(f_y=x\) → orijin, içte.`,
+      r`\(f(0,0)=0\).`,
+      r`\((x-y)^2\ge 0\Rightarrow 2xy\le x^2+y^2=1\Rightarrow xy\le 1/2\). Max \(1/2\).`,
+    ];
+    cozum.neden = [
+      r`\(\nabla f=\lambda\nabla g\). İki gradyan paralel.`,
+      r`Nokta kısıt üzerinde olmalı: \(g(x,y)=c\).`,
+      r`\(\lambda\), kısıt biraz kayınca \(f\)'nin değişim hızıyla ilgilidir. Sınavda çoğu zaman nokta ve \(f\) değeri sorulur.`,
+      r`\(\nabla g=\mathbf 0\) ise paralel yazılamaz. O noktayı elle aday listesine yaz.`,
+      r`Uçta teğet \(u\) için \(\nabla f\cdot u=0\). Aynı \(u\) için \(\nabla g\cdot u=0\). İkisi normale paralel.`,
+      r`Bilinmeyenler \(x,y,\lambda\).`,
+      r`İki kısıt \(\Rightarrow\) iki çarpan.`,
+      r`\(f_x=1\), \(f_y=1\).`,
+      r`\(g_x=2x\), \(g_y=2y\).`,
+      r`\(1=\lambda 2x\), \(1=\lambda 2y\Rightarrow x=y\) (\(\lambda\neq 0\)).`,
+      r`\(x=y\) ve \(2x^2=1\Rightarrow x=\pm 1/\sqrt 2\).`,
+      r`Bütün adaylarda \(f\)'yi hesapla; en büyük max, en küçük min.`,
+      r`Hayır. \(\lambda\) işareti tek başına max/min demez. Değerlere bak.`,
+      r`Kısıt yoksa klasik \(\nabla f=0\). Lagrange kısıt içindir.`,
+      r`\(g=x+y-1\Rightarrow\nabla g=\langle 1,1\rangle\).`,
+      r`Lagrange eşitlik kısıtında, yani çemberde. İçeride ayrıca \(\nabla f=0\).`,
+      r`Kısıt üzerinde uçta teğet yönlü türev 0'dır.`,
+      r`\(\nabla f\), \(\nabla g\)'ye dik düzlemde 0 nokta çarpım veriyorsa \(\nabla f\) de \(\nabla g\) doğrultusundadır.`,
+      r`İki gradyan bileşeni + bir kısıt = 3 denklem.`,
+      r`Düzeye teğet yürüyüşte \(f\) anlık değişmiyorsa türev 0'dır.`,
+    ];
+    cozum.cember = [
+      r`\(1=\lambda 2x\), \(1=\lambda 2y\Rightarrow x=y\).`,
+      r`\(x=y=1/\sqrt 2\Rightarrow f=\sqrt 2\).`,
+      r`\(x=y=-1/\sqrt 2\Rightarrow f=-\sqrt 2\).`,
+      r`\(y=\lambda 2x\), \(x=\lambda 2y\). \(x=\pm y\). \(x=y=\pm 1/\sqrt 2\) iken \(xy=1/2\).`,
+      r`\(x=-y=\pm 1/\sqrt 2\) iken \(xy=-1/2\).`,
+      r`\(f_x=1\), \(f_y=2\).`,
+      r`Birim çemberde \(x+2y\le\sqrt{1+4}=\sqrt 5\).`,
+      r`Min \(-\sqrt 5\).`,
+      r`Kısıt üzerinde \(f\) özdeş 1. Max=min=1.`,
+      r`\(\lvert\langle 3,4\rangle\rvert=5\). Max 5.`,
+      r`Nokta \(\langle 3,4\rangle/5\).`,
+      r`\(f=\cos 2t\) gibi; max 1 at \((±1,0)\).`,
+      r`Min \(-1\) at \((0,±1)\).`,
+      r`Paralellik \(x\) ve \(y\) bileşenlerini eşitler: \(x=y\).`,
+      r`\(y\) max 1, nokta \((0,1)\).`,
+      r`Min \(-1\) at \((0,-1)\).`,
+      r`İç kritik yok. Sınır max \(\sqrt 2\) diskin de max'ı.`,
+      r`İç 0, sınır max \(1/2\). Global max \(1/2\).`,
+      r`Sınır min \(-1/2\).`,
+      r`\(\lvert\langle 1,-1\rangle\rvert=\sqrt 2\). Max \(\sqrt 2\).`,
+    ];
+    cozum.dogru = [
+      r`\(2x=\lambda\), \(2y=\lambda\Rightarrow x=y\).`,
+      r`\(x=y\) ve \(x+y=1\Rightarrow (1/2,1/2)\).`,
+      r`\(f=(1/2)^2+(1/2)^2=1/2\).`,
+      r`\(|x|\to\infty\) iken \(f\to\infty\). Max yok, yalnız min var.`,
+      r`Orijinin doğruya dik izdüşümü; en yakın nokta.`,
+      r`\(\langle 2x,2y,2z\rangle=\lambda\langle 1,1,1\rangle\Rightarrow x=y=z\).`,
+      r`\(3x=1\Rightarrow x=1/3\). Nokta \((1/3,1/3,1/3)\).`,
+      r`\(3\cdot(1/9)=1/3\).`,
+      r`\(y=1-x\Rightarrow f=x(1-x)\).`,
+      r`\(x-x^2\) tepe \(x=1/2\), değer \(1/4\).`,
+      r`Evet. Doğru çözülünce tek değişkenli uç yeter; Lagrange şart değil.`,
+      r`Kısıt açıkça çözülüyorsa yerine koyma yeter. Lagrange özellikle zor kısıtta parlar.`,
+      r`Max \(\lvert\langle 1,2,3\rangle\rvert=\sqrt{14}\).`,
+      r`\((1,2)\) noktasından \(x+y=0\) doğruya dik inen ayak.`,
+      r`\(2x=4y\Rightarrow x=2y\).`,
+      r`\(2y+y=3\Rightarrow y=1\), \(x=2\).`,
+      r`\(4+2\cdot 1=6\).`,
+      r`Pozitif simetri: eşit paylaşım \(1/3\)'ler.`,
+      r`Sınırsızda \(f\) kaçıyorsa max yoktur dersin.`,
+      r`Yine \(1/2\).`,
+    ];
+    cozum.hepsi = [
+      r`Önce iç kritik, sonra sınır (Lagrange veya parametre), sonra \(f\) kıyası.`,
+      r`İç 0, sınır 1. Min 0 max 1.`,
+      r`İç 4, sınır 3. Max 4 min 3.`,
+      r`İç kritik yok. Sınır \(\pm\sqrt 2\).`,
+      r`İç 0, sınır \(\pm 1/2\). Max \(1/2\) min \(-1/2\).`,
+      r`Köşeler 0,1,1,2. Max 2 min 0.`,
+      r`Aynı köşeler: max 2 min 0.`,
+      r`Yarım diskin sınırı: yarım çember yay + çap dilimi.`,
+      r`Max \(y=1\) at \((0,1)\).`,
+      r`Min \(y=-1\) at \((0,-1)\).`,
+      r`Eyer yerel uç değildir. Global tabloya değerini yazıp kıyaslamak yine de doğru yöntemdir; genelde uç vermez.`,
+      r`Diskte \(x^2-y^2\) max 1.`,
+      r`Min \(-1\).`,
+      r`Domain dışında kalan kritik aday değildir; at.`,
+      r`\(\nabla g=0\) ise Lagrange denklemi kurulamaz; noktayı elle listeye ekle.`,
+      r`Kritik \((2,0)\) birim diskin dışında. İç aday yok.`,
+      r`Merkez \(0\)'dan \((2,0)\)'a giden ışın sınırı \((1,0)\)'da keser; en yakın sınır noktası.`,
+      r`\(f(1,0)=(1-2)^2=1\).`,
+      r`En uzak \((-1,0)\), \(f=(-1-2)^2=9\).`,
+      r`Yerel sınıflama (14.1), kapalı bölge globali (14.2), kısıt üstü Lagrange (14.3).`,
+    ];
+    for (const step of steps) {
+      if (dersler[step.id]) step.ders = dersler[step.id];
+      (ipucu[step.id] || []).forEach((line, i) => { if (step.questions[i]) step.questions[i].ipucu = line; });
+      (cozum[step.id] || []).forEach((line, i) => { if (step.questions[i]) step.questions[i].why = line; });
+    }
+
+    const KEY = "math120-ch14-v1";
+    const app = document.querySelector("#app");
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
+    function rich(s) {
+      const str = String(s);
+      const katex = window.katex;
+      if (!katex) return escapeHtml(str);
+      const re = /\\\((.+?)\\\)|\\\[(.+?)\\\]/gs;
+      if (!str.includes("\\")) return escapeHtml(str);
+      let out = "", last = 0;
+      for (const match of str.matchAll(re)) {
+        out += escapeHtml(str.slice(last, match.index));
+        out += katex.renderToString(match[1] ?? match[2], { throwOnError: false, displayMode: match[2] != null });
+        last = match.index + match[0].length;
+      }
+      return out + escapeHtml(str.slice(last));
+    }
+    function fold(s) {
+      return s.replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c").replace(/â/g, "a").replace(/î/g, "i");
+    }
+    function norm(s) {
+      let t = fold(String(s).trim().toLowerCase());
+      t = t.replace(/[−–—]/g, "-");
+      t = t.replace(/['’]/g, "");
+      t = t.replace(/√/g, "sqrt");
+      t = t.replace(/kok/g, "sqrt");
+      t = t.replace(/⟨|⟩|〈|〉|\(|\)|\[|\]|\{|\}/g, "");
+      t = t.replace(/\\/g, "");
+      t = t.replace(/[*\s·⋅_]/g, "");
+      t = t.replace(/⋅/g, "");
+      return t;
+    }
+    function good(user, accepted) {
+      const u = norm(user);
+      if (!u) return false;
+      return accepted.some((item) => norm(item) === u);
+    }
+
+    function load() {
+      try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
+      catch { return {}; }
+    }
+    let progress = load();
+    progress.steps ||= {};
+    function save() { localStorage.setItem(KEY, JSON.stringify(progress)); }
+
+    function resetProgress() {
+      if (!confirm("Bütün adımlar silinsin mi?")) return;
+      progress = { steps: {} };
+      view = { name: "home" };
+      save();
+      render();
+    }
+
+    let view = { name: "home" };
+
+    function fresh(step) {
+      return { queue: step.questions.map((_, i) => i), mastered: [], seen: [], mistakes: 0 };
+    }
+    function stateOf(step) {
+      return progress.steps[step.id] || fresh(step);
+    }
+    function unlocked(index) {
+      if (index === 0) return true;
+      const prev = progress.steps[steps[index - 1].id];
+      return Boolean(prev && prev.mastered && prev.mastered.length === 20);
+    }
+
+    function renderHome() {
+      const done = steps.filter((step) => (progress.steps[step.id]?.mastered || []).length === 20).length;
+      let lastSec = "";
+      const cards = steps.map((step, index) => {
+        const st = progress.steps[step.id];
+        const n = st ? st.mastered.length : 0;
+        const open = unlocked(index);
+        const finished = n === 20;
+        const head = step.sec !== lastSec ? `<div class="sec">${step.sec}</div>` : "";
+        lastSec = step.sec;
+        return `${head}<button class="node ${finished ? "done" : ""}" data-i="${index}" ${open ? "" : "disabled"}>
+          <span class="dot">${finished ? "✓" : index + 1}</span>
+          <span><b>${step.title}</b><span class="quiet">${step.blurb}</span></span>
+          <span class="tag">${open ? (finished ? "bitti" : n + "/20") : "kilit"}</span>
+        </button>`;
+      }).join("");
+      app.innerHTML = `<div class="shell">
+        <h1>Bölüm 14 <span>uç değer</span></h1>
+        <p class="quiet">Adams 14.1–14.3. Kritik nokta, kapalı bölge, Lagrange. Her kavram, dayandığı kavramla. Yanlış olan sıranın sonuna gider.</p>
+        <div class="card hero">
+          <b>${done} / ${steps.length} adım oturdu</b>
+          <div class="bar"><span style="width:${(done / steps.length) * 100}%"></span></div>
+          <p class="quiet">Sıra: gradyan sıfır, Hessian, yerel-global, kapalı bölge, kenar, Lagrange.</p>
+          <div class="row"><span></span><button class="btn ghost" id="reset">Sıfırla</button></div>
+        </div>
+        <div class="path">${cards}</div>
+      </div>`;
+      app.querySelector("#reset").onclick = resetProgress;
+      app.querySelectorAll(".node").forEach((button) => {
+        button.onclick = () => {
+          const step = steps[Number(button.dataset.i)];
+          view = { name: "ask", id: step.id };
+          if (!progress.steps[step.id]) progress.steps[step.id] = fresh(step);
+          save();
+          render();
+        };
+      });
+    }
+
+    function renderAsk() {
+      const step = steps.find((item) => item.id === view.id);
+      const st = stateOf(step);
+      if (st.mastered.length === 20) return renderDone(step, st);
+      const qi = st.queue[0];
+      const q = step.questions[qi];
+      const repeat = st.seen.includes(qi);
+      const choices = q.k === "m"
+        ? `<div class="choices">${q.choices.map((choice, i) => `<button class="choice" data-i="${i}">${rich(choice)}</button>`).join("")}</div>`
+        : `<input class="answer" id="ans" placeholder="${escapeHtml(q.ph)}" autocomplete="off">`;
+      app.innerHTML = `<div class="shell">
+        <div class="top">
+          <button class="btn ghost" id="back">Adımlar</button>
+          <span class="quiet">${step.title}</span>
+          <button class="btn ghost" id="reset">Sıfırla</button>
+        </div>
+        <div class="bar"><span style="width:${(st.mastered.length / 20) * 100}%"></span></div>
+        <div class="pills">
+          <span class="pill">${st.mastered.length + 1} / 20</span>
+          <span class="pill">${step.sec}</span>
+          ${repeat ? `<span class="pill hot">tekrar</span>` : ""}
+        </div>
+        ${qi < 5 && step.ders ? `<div class="ders"><b>Konu.</b> ${rich(step.ders)}</div>` : ""}
+        <div class="dayanak">${rich(step.dayanak)}</div>
+        ${sozlukGoster(q) ? `<div class="sozluk"><b>İşaret.</b> ${rich(SOZLUK)}</div>` : ""}
+        <article class="card prompt">${rich(q.q)}</article>
+        ${q.ipucu ? `<p class="ipucu"><b>Nasıl düşün.</b> ${rich(q.ipucu)}</p>` : ""}
+        ${choices}
+        <div class="row">
+          ${q.k === "o" ? `<button class="btn" id="check">Kontrol</button>` : `<span class="quiet">Birini seç.</span>`}
+        </div>
+      </div>`;
+      app.querySelector("#back").onclick = () => { view = { name: "home" }; render(); };
+      app.querySelector("#reset").onclick = resetProgress;
+      if (q.k === "m") {
+        app.querySelectorAll(".choice").forEach((button) => {
+          button.onclick = () => judge(step, st, qi, Number(button.dataset.i) === q.correct, q.choices[q.correct]);
+        });
+      } else {
+        const input = app.querySelector("#ans");
+        input.focus();
+        const go = () => judge(step, st, qi, good(input.value, q.a), q.a[0]);
+        app.querySelector("#check").onclick = go;
+        input.onkeydown = (event) => { if (event.key === "Enter") go(); };
+      }
+    }
+
+    function judge(step, st, qi, ok, shown) {
+      const q = step.questions[qi];
+      if (!st.seen.includes(qi) && !ok) st.mistakes += 1;
+      if (!st.seen.includes(qi)) st.seen.push(qi);
+      st.queue.shift();
+      if (ok) st.mastered.push(qi);
+      else st.queue.push(qi);
+      progress.steps[step.id] = st;
+      save();
+      const pretty = q.k === "m" ? q.choices[q.correct] : shown;
+      app.querySelectorAll(".choice").forEach((button) => { button.disabled = true; });
+      const input = app.querySelector("#ans");
+      if (input) input.disabled = true;
+      const check = app.querySelector("#check");
+      if (check) check.remove();
+      const box = document.createElement("div");
+      box.className = "explain " + (ok ? "good" : "bad");
+      box.innerHTML = `<b>${ok ? "Doğru." : "Bu değildi."}</b> ${rich(q.why)}<p>Cevap: ${rich(String(pretty))}</p>`;
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = `<span></span><button class="btn" id="next">${st.mastered.length === 20 ? "Adımı bitir" : "Devam"}</button>`;
+      const shell = app.querySelector(".shell");
+      shell.appendChild(box);
+      shell.appendChild(row);
+      const next = app.querySelector("#next");
+      next.focus();
+      next.onclick = () => render();
+      document.onkeydown = (event) => {
+        if (event.key === "Enter") { document.onkeydown = null; render(); }
+      };
+    }
+
+    function renderDone(step, st) {
+      const index = steps.findIndex((item) => item.id === step.id);
+      const nxt = steps[index + 1];
+      app.innerHTML = `<div class="shell">
+        <article class="card hero">
+          <p class="quiet">${step.title}</p>
+          <h1>${st.mistakes === 0 ? "Pürüzsüz." : "Oturdu."}</h1>
+          <p>${st.mistakes === 0 ? "Yirmi soru da ilk seferde geldi." : st.mistakes + " soru ikinci turda yerine oturdu."}</p>
+          <div class="row">
+            ${nxt ? `<button class="btn" id="go">${nxt.title}</button>` : ""}
+            <button class="btn ghost" id="home">Adımlar</button>
+          </div>
+        </article>
+      </div>`;
+      const go = app.querySelector("#go");
+      if (go) go.onclick = () => {
+        view = { name: "ask", id: nxt.id };
+        if (!progress.steps[nxt.id]) progress.steps[nxt.id] = fresh(nxt);
+        save();
+        render();
+      };
+      app.querySelector("#home").onclick = () => { view = { name: "home" }; render(); };
+    }
+
+    function render() {
+      if (view.name === "ask") renderAsk();
+      else renderHome();
+    }
+    function boot(tries) {
+      const bad = steps.filter((step) => step.questions.length !== 20);
+      const sessiz = steps.filter((step) => !step.ders || step.questions.some((q) => !q.ipucu || !q.why));
+      if (bad.length || sessiz.length) {
+        app.innerHTML = `<div class="shell"><p>Eksik adım: ${bad.map((step) => step.title + " " + step.questions.length).join(", ")} ${sessiz.map((step) => step.id).join(", ")}</p></div>`;
+        return;
+      }
+      if (!window.katex && tries < 40) { setTimeout(() => boot(tries + 1), 40); return; }
+      render();
+    }
+    boot(0);
+  </script>
+</body>
+</html>
